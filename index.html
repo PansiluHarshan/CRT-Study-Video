@@ -2,237 +2,895 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0E2A2F">
 <title>CRT Perception Study</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --ink: #0E2A2F; --ink-2: #16383E; --paper: #F7F9F8; --line: #D7E0DE;
-    --teal: #1E7A6F; --teal-soft: #E3F0ED; --pulse: #D8352A; --pulse-soft: #FBE9E7;
-    --mut: #5C7370; --mono: 'JetBrains Mono', monospace;
-  }
-  * { box-sizing: border-box; margin: 0; }
-  body { font-family:'Inter',sans-serif; color:var(--ink); background:var(--paper); min-height:100vh; }
-  h1,h2,h3 { font-family:'Space Grotesk',sans-serif; }
-  .hdr { background:var(--ink); color:var(--paper); padding:16px 22px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-  .hdr .brand { display:flex; align-items:center; gap:10px; }
-  .hdr .dot { width:10px; height:10px; border-radius:50%; background:var(--pulse); box-shadow:0 0 0 4px rgba(216,53,42,.25); }
-  .hdr h1 { font-size:17px; font-weight:700; }
-  .hdr .sub { font-size:11.5px; opacity:.65; font-family:var(--mono); }
-  .hdr .who { font-size:12.5px; opacity:.85; display:flex; align-items:center; gap:10px; }
-  .hdr button { background:transparent; border:1px solid rgba(247,249,248,.35); color:var(--paper); border-radius:8px; padding:5px 11px; font-size:12px; cursor:pointer; font-family:'Inter',sans-serif; }
-  .hdr button:hover { background:rgba(247,249,248,.12); }
-  .wrap { padding:26px 22px; max-width:860px; margin:0 auto; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:22px; }
-  .field { margin-bottom:14px; }
-  .field label { display:block; font-size:12.5px; font-weight:600; margin-bottom:5px; color:var(--ink-2); }
-  .field input, .field select { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-size:14px; font-family:'Inter',sans-serif; background:var(--paper); color:var(--ink); }
-  .field input:focus, .field select:focus { outline:2px solid var(--teal); outline-offset:1px; border-color:var(--teal); }
-  .btn { display:inline-block; border:none; border-radius:9px; padding:11px 18px; font-size:14px; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif; background:var(--teal); color:#fff; transition:background .15s; }
-  .btn:hover { background:#166055; }
-  .btn.ghost { background:transparent; color:var(--teal); border:1px solid var(--teal); }
-  .btn.ghost:hover { background:var(--teal-soft); }
-  .btn.small { padding:6px 12px; font-size:12.5px; }
-  .muted { color:var(--mut); font-size:13px; }
-  .err { color:var(--pulse); font-size:12.5px; margin-top:8px; }
-  .ok { color:var(--teal); font-size:12.5px; margin-top:8px; }
-  .folder-item, .vid-item {
-    display:flex; align-items:center; justify-content:space-between; gap:12px;
-    background:#fff; border:1px solid var(--line); border-radius:11px; padding:16px 18px; margin-bottom:10px;
-    cursor:pointer; transition:border-color .15s;
-  }
-  .folder-item:hover, .vid-item:hover { border-color:var(--teal); }
-  .folder-item .t, .vid-item .t { font-weight:600; font-size:14.5px; }
-  .folder-item .m, .vid-item .m { font-size:12px; color:var(--mut); font-family:var(--mono); margin-top:2px; }
-  .badge { font-family:var(--mono); font-size:11px; padding:3px 8px; border-radius:20px; background:var(--teal-soft); color:var(--teal); font-weight:600; }
-  .badge.done { background:var(--pulse-soft); color:var(--pulse); }
-  video { width:100%; border-radius:11px; background:#000; display:block; }
-  .readout { display:flex; align-items:center; justify-content:space-between; gap:14px; background:var(--ink); border-radius:12px; padding:16px 20px; margin-top:14px; flex-wrap:wrap; }
-  .clock { font-family:var(--mono); font-size:34px; font-weight:700; color:var(--paper); letter-spacing:1px; font-variant-numeric:tabular-nums; }
-  .clock .lbl { display:block; font-size:10.5px; font-weight:400; letter-spacing:1.5px; color:rgba(247,249,248,.55); text-transform:uppercase; }
-  .mark-btn { background:var(--pulse); color:#fff; border:none; border-radius:10px; padding:14px 24px; font-size:15px; font-weight:700; font-family:'Space Grotesk',sans-serif; cursor:pointer; }
-  .mark-btn:hover { background:#b52a21; }
-  .marked { margin-top:14px; background:var(--pulse-soft); border:1px solid #F0C4C0; border-radius:11px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-  .marked .mt { font-family:var(--mono); font-size:22px; font-weight:700; color:var(--pulse); }
-  .crumb { font-size:12.5px; color:var(--mut); margin-bottom:10px; }
-  .crumb a { color:var(--teal); text-decoration:none; cursor:pointer; }
-  @media (max-width:520px) { .wrap { padding:18px 14px; } .clock { font-size:26px; } }
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>
+  // Apply saved theme before first paint (no flash of wrong theme).
+  (() => {
+    try {
+      const t = localStorage.getItem('crt-theme');
+      if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+    } catch {}
+  })();
+</script>
 </head>
 <body>
 <div class="hdr">
-  <div class="brand"><div class="dot"></div>
-    <div><h1>CRT Perception Study</h1><div class="sub">capillary refill · color-change timing</div></div>
+  <div class="brand">
+    <div class="dot"></div>
+    <div>
+      <h1>CRT Perception Study</h1>
+      <div class="sub">capillary refill · color-change timing</div>
+    </div>
   </div>
-  <div class="who" id="whoBox"></div>
+  <div class="actions" id="hdrActions"></div>
 </div>
+
 <div class="wrap" id="app"></div>
 
-<!--
-  =====================================================================
-  CONFIG: Edit COLLECTIONS below to add your folders and videos.
-  Each collection = one folder. Add video URLs as raw.githubusercontent.com links.
-  =====================================================================
--->
 <script>
-const COLLECTIONS = [
-  {
-    id: 'col1',
-    name: 'Collection 01',
-    videos: [
-      { id: 'v1', title: 'CRT Test 01', url: 'https://raw.githubusercontent.com/PansiluHarshan/CRT-Study-Video/main/CRTtest01.mp4' }
-    ]
-  }
-  // Add more collections here, e.g.:
-  // { id:'col2', name:'Collection 02', videos:[ {id:'v2', title:'CRT Test 02', url:'https://raw.githubusercontent.com/.../file.mp4'} ] }
-];
+/* =========================================================================
+   VIDEO LIBRARY
 
-// PASTE your Google Apps Script Web App URL here after setup (see instructions).
-const SHEET_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxhR0mT_Fh9_Ixi6sLWGnKFHDF7T4gFOql6YE-7Zk8261idkvMlbj_ra3vFB5yDR--dRA/exec';
+   Videos, collections, and their stamp metadata now come from Supabase
+   (see the SUPABASE BACKEND block below). To add clips: upload the .mp4 to
+   the Storage bucket and insert a matching row in the `videos` table — the
+   app picks them up on the next reload. Nothing to edit here.
+
+   fps defaults to 30 (used to turn the marked time into a frame number).
+   If some clips run at another frame rate, add an override in FPS_OVERRIDES
+   keyed by the video's storage_path.
+   ========================================================================= */
+//edededeeded
+const DEFAULT_FPS = 30;
+const FPS_OVERRIDES = {
+  // 'somefile.mp4': 60,
+};
+
+// Optional hand-listed videos (used as a fallback if folder listing is blocked,
+// e.g. when opening index.html directly via file://). Same shape as before:
+// { id, title, url, fps }
+const MANUAL_COLLECTIONS = [];
+
+// Populated at runtime from Supabase (falls back to MANUAL_COLLECTIONS).
+let COLLECTIONS = MANUAL_COLLECTIONS.map(c => ({ ...c }));
+
+const STORAGE_KEY = 'crt-study-annotations';
+const SESSION_KEY = 'crt-study-session';
+const THEME_KEY = 'crt-theme';
+
+/* =========================================================================
+   SUPABASE BACKEND
+
+   Videos + their stamp metadata are read from the `videos` table.
+   The .mp4 files themselves are served from the public Storage bucket.
+   Annotations are written directly into the `annotations` table.
+   No Python helper and no local videos/ folder are needed anymore.
+   ========================================================================= */
+const SUPABASE_URL = 'https://nsmdjwgurzoyfkxatgzz.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_WSs9V5v6MUMCFtXJyF3opg_KkQGypYr';
+const STORAGE_BUCKET = 'vids';
+// Public URL prefix for objects in the bucket.
+const BUCKET_PUBLIC_URL = `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/`;
+// REST endpoints.
+const REST_URL = `${SUPABASE_URL}/rest/v1`;
+const SUPA_HEADERS = {
+  'apikey': SUPABASE_ANON_KEY,
+  'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+  'Content-Type': 'application/json'
+};
 </script>
 
 <script>
 (() => {
   const app = document.getElementById('app');
-  const whoBox = document.getElementById('whoBox');
-  let state = { view:'login', user:null, col:null, vid:null, marked:null, msg:'', err:'' };
+  const hdrActions = document.getElementById('hdrActions');
+  let state = { view: 'login', user: null, col: null, vidIndex: 0, marked: null, saving: false, msg: '', err: '', speed: 1 };
+  restoreSession();               // survive page reloads (e.g. live-reload servers, accidental refresh)
+  let annotations = loadAnnotations();
 
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const fmt = t => { if (t==null) return '--:--.--'; const m=Math.floor(t/60), s=t%60; return String(m).padStart(2,'0')+':'+s.toFixed(2).padStart(5,'0'); };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = t => {
+    if (t == null) return '--:--.--';
+    const m = Math.floor(t / 60), s = t % 60;
+    return String(m).padStart(2, '0') + ':' + s.toFixed(2).padStart(5, '0');
+  };
+  // The frame CONTAINING time t is floor(t*fps) — never round(), which would
+  // report the next frame once t sits past a frame's midpoint.
+  const frameOf = (t, fps) => Math.floor(t * (Number(fps) || 30) + 1e-6);
+  const csvCell = value => `"${String(value ?? '').replaceAll('"', '""')}"`;
 
+  /* ---------- persistence ---------- */
+  function loadAnnotations() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+    catch { return []; }
+  }
+  function saveAnnotations() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(annotations));
+  }
+
+  /* ---------- session (login + position) survives a page reload ---------- */
+  function saveSession() {
+    try {
+      if (!state.user) { localStorage.removeItem(SESSION_KEY); return; }
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        user: state.user,
+        view: state.view === 'login' ? 'collections' : state.view,
+        col: state.col,
+        vidIndex: state.vidIndex
+      }));
+    } catch {}
+  }
+  function restoreSession() {
+    try {
+      const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      if (s && s.user && s.user.name) {
+        state.user = s.user;
+        state.view = s.view || 'collections';
+        state.col = s.col ?? null;
+        state.vidIndex = Number.isInteger(s.vidIndex) ? s.vidIndex : 0;
+        // marked/saving/messages always start clean after a reload.
+        state.marked = null; state.saving = false; state.msg = ''; state.err = '';
+      }
+    } catch {}
+  }
+  // Has THIS user already annotated a given collection+video?
+  function isDone(colName, videoIndex) {
+    if (!state.user) return false;
+    return annotations.some(a =>
+      a.name === state.user.name &&
+      a.collection === colName &&
+      a.videoIndex === videoIndex);
+  }
+  function doneCount(col) {
+    return col.videos.reduce((n, _v, i) => n + (isDone(col.name, i + 1) ? 1 : 0), 0);
+  }
+
+  /* ---------- theme ---------- */
+  function currentTheme() {
+    const set = document.documentElement.getAttribute('data-theme');
+    if (set) return set;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function toggleTheme() {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_KEY, next); } catch {}
+    render();
+  }
+
+  /* ---------- CSV export ---------- */
+  function exportCsv() {
+    const header = ['name', 'status', 'age', 'collection', 'videoIndex', 'videoTitle',
+      'timeSeconds', 'crtSeconds', 'rawTimeSeconds', 'stampTimeSeconds', 'fps', 'frameIndex', 'stampFrame', 'submittedAt'];
+    const rows = [header.join(',')];
+    for (const row of annotations) {
+      rows.push([
+        csvCell(row.name), csvCell(row.status), csvCell(row.age), csvCell(row.collection),
+        csvCell(row.videoIndex), csvCell(row.videoTitle), csvCell(row.timeSeconds),
+        csvCell(row.crtSeconds), csvCell(row.rawTimeSeconds), csvCell(row.stampTimeSeconds),
+        csvCell(row.fps), csvCell(row.frameIndex), csvCell(row.stampFrame), csvCell(row.submittedAt),
+      ].join(','));
+    }
+    const blob = new Blob([rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'crt-study-annotations.csv'; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // Write one annotation row into the Supabase `annotations` table.
+  // Keeps the same function name so the rest of the app (queue, retry,
+  // offline resilience) is untouched.
+  async function saveToExcel(payload) {
+    // Map the app's payload onto the annotations table columns.
+    const row = {
+      display_name: payload.name,
+      role: payload.status,
+      age_group: payload.age,
+      video_id: payload.videoId || null,
+      skipped: false,
+      mark_file_time_s: payload.rawTimeSeconds === '' ? null : payload.rawTimeSeconds,
+      frame_number: payload.frameIndex === '' ? null : payload.frameIndex,
+      crt_s: payload.crtSeconds === '' ? null : payload.crtSeconds,
+      fps_used: payload.fps === '' ? null : payload.fps,
+      release_file_time_s: payload.stampTimeSeconds === '' ? null : payload.stampTimeSeconds,
+      stamp_frame_used: payload.stampFrame === '' ? null : payload.stampFrame,
+      submitted_at: payload.submittedAt
+    };
+    // return=minimal → Supabase won't try to SELECT the row back after
+    // insert, so we don't need a public read policy on `annotations`
+    // (participants can submit but never read others' marks).
+    const response = await fetch(`${REST_URL}/annotations`, {
+      method: 'POST',
+      headers: { ...SUPA_HEADERS, 'Prefer': 'return=minimal' },
+      body: JSON.stringify(row)
+    });
+    if (!response.ok) {
+      const text = await response.text().catch(() => '');
+      throw new Error(text || `Supabase rejected the annotation (${response.status}).`);
+    }
+    return { ok: true };
+  }
+
+  /* ---------- render ---------- */
   function render() {
-    whoBox.innerHTML = state.user ? `<span>${esc(state.user.name)} · ${esc(state.user.status)}</span><button onclick="window.__act('logout')">Log out</button>` : '';
+    saveSession();
+    document.body.dataset.view = state.view;
+    const themeIcon = currentTheme() === 'dark' ? '☀️' : '🌙';
+    let actions = `<button class="icon-btn square" title="Toggle theme" onclick="window.__act('theme')">${themeIcon}</button>`;
+    if (state.user) {
+      actions += `<span class="who">${esc(state.user.name)} · ${esc(state.user.status)}</span>`;
+      const pending = annotations.filter(a => a.synced === false).length;
+      if (pending) actions += `<button class="sync-warn" title="${pending} mark(s) not yet written to data.xlsx — click to retry" onclick="window.__act('retrysync')">⟳ ${pending} unsaved</button>`;
+      if (annotations.length) actions += `<button onclick="window.__act('export')">Export log</button>`;
+      actions += `<button onclick="window.__act('logout')">Log out</button>`;
+    }
+    hdrActions.innerHTML = actions;
+
     let html = '';
     if (state.view === 'login') html = viewLogin();
     else if (state.view === 'collections') html = viewCollections();
     else if (state.view === 'videos') html = viewVideos();
     else if (state.view === 'player') html = viewPlayer();
     app.innerHTML = html;
-    if (state.view === 'player') startClock(); else stopClock();
+
+    if (state.view === 'player') { attachVideoEvents(); startClock(); } else stopClock();
   }
 
   function viewLogin() {
-    return `<div class="card" style="max-width:460px;margin:10px auto;">
-      <h2 style="margin-bottom:6px;">Join the study</h2>
-      <p class="muted" style="margin-bottom:18px;">You'll watch short videos of a capillary refill test and mark the moment you see the skin color return.</p>
-      <div class="field"><label>Full name</label><input id="f-name" placeholder="e.g. A. Perera"></div>
+    return `<div class="card" style="max-width:460px;margin:12px auto;">
+      <div class="page-head">
+        <h2>Join the study</h2>
+        <p class="muted">Watch short capillary-refill clips and press one button the moment you see the skin colour return.</p>
+      </div>
+      <div class="field"><label>Full name</label><input id="f-name" placeholder="e.g. A. Perera" autocomplete="name"></div>
       <div class="field"><label>Status / role</label>
-        <select id="f-status"><option value="">Select…</option><option>Student</option><option>Nurse</option><option>Doctor</option><option>Medical student</option><option>Researcher</option><option>Other</option></select></div>
+        <select id="f-status"><option value="">Select…</option><option>Nurse</option><option>Doctor</option><option>Medical student</option><option>Paramedic</option><option>Researcher</option><option>Other</option></select></div>
       <div class="field"><label>Age group</label>
-        <select id="f-age"><option value="">Select…</option><option>18–24</option><option>25–34</option><option>35–44</option><option>45–54</option><option>55+</option></select></div>
-      <button class="btn" style="width:100%;" onclick="window.__act('login')">Start</button>
+        <select id="f-age"><option value="">Select…</option><option>18-24</option><option>25-34</option><option>35-44</option><option>45-54</option><option>55+</option></select></div>
+      <button class="btn block" onclick="window.__act('login')">Start</button>
       ${state.err ? `<div class="err">${esc(state.err)}</div>` : ''}
     </div>`;
   }
 
   function viewCollections() {
-    const items = COLLECTIONS.map(c => `
-      <div class="folder-item" onclick="window.__act('opencol','${c.id}')">
-        <div><div class="t">📁 ${esc(c.name)}</div><div class="m">${c.videos.length} video${c.videos.length!==1?'s':''}</div></div>
-        <span class="badge">Open</span>
-      </div>`).join('');
-    return `<h2 style="margin-bottom:4px;">Collections</h2>
-      <p class="muted" style="margin-bottom:16px;">Select a folder to see its videos.</p>
-      ${items || '<div class="card muted">No collections yet.</div>'}`;
+    const items = COLLECTIONS.map(c => {
+      const done = doneCount(c);
+      return `<button class="tile" onclick="window.__act('opencol','${c.id}')">
+        <div class="row">
+          <div class="thumb">${c.icon || '📁'}</div>
+          <span class="badge ${done === c.videos.length && c.videos.length ? 'done' : ''}">${done}/${c.videos.length} done</span>
+        </div>
+        <div>
+          <div class="t">${esc(c.name)}</div>
+          <div class="m">${c.videos.length} video${c.videos.length !== 1 ? 's' : ''}</div>
+        </div>
+      </button>`;
+    }).join('');
+    return `<div class="page-head"><h2>Collections</h2><p class="muted">Pick a folder to see its videos.</p></div>
+      ${items ? `<div class="grid">${items}</div>` : '<div class="card muted">No collections yet.</div>'}`;
   }
 
   function viewVideos() {
     const col = COLLECTIONS.find(c => c.id === state.col);
-    const items = col.videos.map((v,i) => `
-      <div class="vid-item" onclick="window.__act('openvid','${v.id}')">
-        <div><div class="t">${esc(v.title)}</div><div class="m">VIDEO ${String(i+1).padStart(2,'0')}</div></div>
-        <span class="badge">Watch</span>
-      </div>`).join('');
-    return `<div class="crumb"><a onclick="window.__act('backcols')">Collections</a> / ${esc(col.name)}</div>
-      <h2 style="margin-bottom:16px;">${esc(col.name)}</h2>
+    if (!col) return `<div class="card muted">Loading videos…</div>`;
+    const done = doneCount(col);
+    const items = col.videos.map((v, i) => {
+      const d = isDone(col.name, i + 1);
+      return `<div class="vid-row" onclick="window.__act('openvid',${i})">
+        <div class="num">${String(i + 1).padStart(2, '0')}</div>
+        <div class="info">
+          <div class="t">${esc(v.title)}</div>
+          <div class="m">${esc(v.file || '')}${v.file ? ' · ' : ''}${v.fps || 30} fps</div>
+        </div>
+        <span class="badge ${d ? 'done' : 'todo'}">${d ? '✓ Done' : 'Watch'}</span>
+      </div>`;
+    }).join('');
+    return `<div class="crumb"><a onclick="window.__act('backcols')">Collections</a><span>/</span><span>${esc(col.name)}</span></div>
+      <div class="page-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <h2>${esc(col.name)}</h2>
+        <span class="progress-pill">${done} of ${col.videos.length} annotated</span>
+      </div>
       ${items || '<div class="card muted">No videos in this collection.</div>'}`;
   }
 
   function viewPlayer() {
     const col = COLLECTIONS.find(c => c.id === state.col);
-    const v = col.videos.find(x => x.id === state.vid);
-    return `<div class="crumb"><a onclick="window.__act('backcols')">Collections</a> / <a onclick="window.__act('opencol','${col.id}')">${esc(col.name)}</a> / ${esc(v.title)}</div>
-      <h2 style="margin-bottom:12px;">${esc(v.title)}</h2>
-      <video id="vid" src="${esc(v.url)}" controls playsinline preload="metadata"></video>
-      <div class="readout">
-        <div class="clock"><span class="lbl">Video time</span><span id="clock">00:00.00</span></div>
-        <button class="mark-btn" onclick="window.__act('mark')">● Mark color change</button>
+    if (!col || !col.videos[state.vidIndex]) return `<div class="card muted">Loading video…</div>`;
+    const v = col.videos[state.vidIndex];
+    const total = col.videos.length;
+    const current = state.vidIndex + 1;
+    const fps = Number(v.fps) || 30;
+    const hasPrev = state.vidIndex > 0;
+    const hasNext = state.vidIndex < total - 1;
+    const done = isDone(col.name, current);
+
+    return `<div class="crumb">
+        <a onclick="window.__act('backcols')">Collections</a><span>/</span>
+        <a onclick="window.__act('opencol','${col.id}')">${esc(col.name)}</a><span>/</span>
+        <span>${esc(v.title)}</span>
       </div>
-      ${state.marked != null ? `
-        <div class="marked">
-          <div>You marked the color change at <span class="mt">${fmt(state.marked)}</span> <span class="muted">(${state.marked.toFixed(2)} s)</span></div>
-          <div style="display:flex;gap:8px;">
-            <button class="btn ghost small" onclick="window.__act('remark')">Re-mark</button>
-            <button class="btn small" onclick="window.__act('submit')">Submit answer</button>
+      <div class="page-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <h2>${esc(v.title)}</h2>
+        <span class="progress-pill">Video ${current} of ${total}${done ? ' · ✓ annotated' : ''}</span>
+      </div>
+      <div class="player-layout">
+        <div class="video-panel">
+          <div class="vid-stage">
+            <video id="vid" src="${esc(v.url)}" playsinline preload="auto"
+                   disablepictureinpicture controlslist="nodownload noremoteplayback"
+                   oncontextmenu="return false" draggable="false"></video>
+            <div class="vid-loading" id="vidLoading"><span class="spin"></span> Buffering clip…</div>
           </div>
-        </div>` : `<p class="muted" style="margin-top:12px;">Play the video, then press the red button the instant you see the color change.</p>`}
-      ${state.msg ? `<div class="ok">${esc(state.msg)}</div>` : ''}
-      ${state.err ? `<div class="err">${esc(state.err)}</div>` : ''}`;
+          <div class="scrub-row">
+            <input type="range" id="scrub" class="scrub" min="0" max="1000" value="0" step="1"
+                   oninput="window.__scrub(this.value)" title="Scrub through the clip">
+            <div class="stamp-tick" id="stampTick" hidden title="Pressure released (CRT = 0)"></div>
+          </div>
+        </div>
+        <div class="control-panel">
+          <div class="readout">
+            <div class="clock">
+              <span class="lbl">${v.stampFrame != null ? 'Time from pressure release' : 'Video time'}</span>
+              <span class="val" id="clock">00:00.00</span>
+              <span class="frame" id="frame">${v.stampFrame != null ? `release frame ${v.stampFrame}` : `frame 0 · ${fps} fps`}</span>
+            </div>
+            <button class="mark-btn" id="markBtn" onclick="window.__act('mark')">● Mark colour change <kbd>M</kbd></button>
+          </div>
+          <div class="transport">
+            <button class="tbtn" title="Previous frame (← or ,)" onclick="window.__act('stepback')">◀ frame</button>
+            <button class="tbtn play" id="playpause" title="Play / Pause (Space)" onclick="window.__act('playpause')">▶</button>
+            <button class="tbtn" title="Next frame (→ or .)" onclick="window.__act('stepfwd')">frame ▶</button>
+          </div>
+          <div class="speed-row">
+            <span class="speed-lbl">Speed</span>
+            ${[0.25, 0.5, 1].map(r => `<button class="speed-btn ${state.speed === r ? 'active' : ''}" onclick="window.__act('speed','${r}')">${r === 1 ? '1×' : r + '×'}</button>`).join('')}
+          </div>
+          <button class="btn nextvid block" id="nextVidBtn"
+                  title="Saves your mark, then moves on (N)"
+                  onclick="window.__act('submit')">${hasNext ? 'Save &amp; Next clip ›' : 'Save &amp; Finish ›'}</button>
+          <div id="markPanel">${markPanelHtml()}</div>
+          <div class="nav-row">
+            <button class="btn neutral" onclick="window.__act('prev')" ${hasPrev ? '' : 'disabled'}>‹ Prev</button>
+            <button class="btn neutral" onclick="window.__act('restart')">↺ Restart</button>
+          </div>
+          <div class="shortcuts">
+            <span><kbd>Space</kbd> play / pause</span>
+            <span><kbd>←</kbd><kbd>→</kbd> step 1 frame</span>
+            <span><kbd>⇧</kbd>+<kbd>←→</kbd> 10 frames</span>
+            <span><kbd>M</kbd> mark</span>
+            <span><kbd>N</kbd> save &amp; next</span>
+          </div>
+        </div>
+      </div>`;
   }
 
+  /* The mark panel is re-rendered ON ITS OWN so that marking/saving never
+     rebuilds the <video> element (which would restart buffering). */
+  function markPanelHtml() {
+    const col = COLLECTIONS.find(c => c.id === state.col);
+    const v = col?.videos[state.vidIndex];
+    if (!v) return '';
+    const fps = Number(v.fps) || 30;
+    const hasNext = state.vidIndex < col.videos.length - 1;
+    const crt = crtAt(v, state.marked);
+    const mf = state.marked != null ? frameInFile(v, state.marked) : null;
+    const body = state.marked != null
+      ? `<div class="marked">
+           <div class="headline">${crt != null ? 'Capillary refill time' : 'Colour change marked at'}</div>
+           <div><span class="mt">${crt != null ? Math.max(0, crt).toFixed(2) + ' s' : fmt(state.marked)}</span></div>
+           <div class="meta">${crt != null
+              ? `frame ${mf} − release frame ${v.stampFrame} · ${v.realFps.toFixed(2)} fps`
+              : `${state.marked.toFixed(3)} s · frame ${frameOf(state.marked, fps)}`}</div>
+           <div class="actions">
+             <button class="btn ghost small" onclick="window.__act('remark')">↺ Re-mark</button>
+           </div>
+         </div>`
+      : `<div class="hint">${v.stampFrame != null
+           ? `Frame-step to where the colour returns, then <b>Mark</b>.`
+           : `Frame-step to the colour return, then <b>Mark</b>.`}</div>`;
+    return body
+      + (state.msg ? `<div class="ok">${esc(state.msg)}</div>` : '')
+      + (state.err ? `<div class="err">${esc(state.err)}</div>` : '');
+  }
+  function renderMarkPanel() {
+    const el = document.getElementById('markPanel');
+    if (el) el.innerHTML = markPanelHtml();
+  }
+
+  /* ---------- live clock + transport ---------- */
   let clockTimer = null;
+  function playerCtx() {
+    const col = COLLECTIONS.find(c => c.id === state.col);
+    const v = col?.videos[state.vidIndex];
+    return { vid: document.getElementById('vid'), fps: Number(v?.fps) || 30 };
+  }
+  let scrubbing = false;
+  // Current video object (for stamp/CRT lookups).
+  function currentVideo() {
+    return COLLECTIONS.find(c => c.id === state.col)?.videos[state.vidIndex] || null;
+  }
+  // Frame in the FILE at video-time t (the encoded/file fps).
+  function frameInFile(v, t) {
+    const ff = (v && v.fps) || 30;
+    return Math.round(t * ff);
+  }
+  // Real capillary refill time at video-time t: (frame − stampFrame) / realFps.
+  // The stamp lives in the recording's timeline, bridged to the file by frame #.
+  function crtAt(v, t) {
+    if (!v || v.stampFrame == null || !v.fps || !v.realFps) return null;
+    return (frameInFile(v, t) - v.stampFrame) / v.realFps;
+  }
+  function updateClockNow() {
+    const { vid, fps } = playerCtx();
+    if (!vid) return;
+    const v = currentVideo();
+    const c = document.getElementById('clock');
+    const f = document.getElementById('frame');
+    const pp = document.getElementById('playpause');
+    const sc = document.getElementById('scrub');
+    const t = vid.currentTime;
+    const crt = crtAt(v, t);
+    if (crt != null) {
+      // Stamped clip: count time from the pressure release only (never negative).
+      if (c) c.textContent = fmt(Math.max(0, crt));
+      const cf = frameInFile(v, t);
+      if (f) f.textContent = crt < 0
+        ? `before release · frame ${cf} of ${v.stampFrame}`
+        : `frame ${cf} · release frame ${v.stampFrame} · ${v.realFps.toFixed(1)} fps`;
+    } else {
+      if (c) c.textContent = fmt(t);
+      if (f) f.textContent = `frame ${frameOf(t, fps)} · ${fps} fps`;
+    }
+    if (pp) pp.textContent = vid.paused ? '▶' : '⏸';
+    if (sc && !scrubbing && isFinite(vid.duration) && vid.duration > 0) {
+      sc.value = String(Math.round((t / vid.duration) * 1000));
+    }
+  }
   function startClock() {
     stopClock();
-    clockTimer = setInterval(() => {
-      const vid = document.getElementById('vid'); const c = document.getElementById('clock');
-      if (vid && c) c.textContent = fmt(vid.currentTime);
-    }, 50);
+    clockTimer = setInterval(updateClockNow, 40);
+    updateClockNow();
   }
-  function stopClock() { if (clockTimer) { clearInterval(clockTimer); clockTimer = null; } }
+  function stopClock() {
+    if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+  }
 
-  async function submitToSheet(payload) {
-    if (!SHEET_ENDPOINT || SHEET_ENDPOINT.includes('PASTE_YOUR')) {
-      throw new Error('no-endpoint');
+  /* Scrub bar — seeks while paused so stepping stays frame-accurate. */
+  window.__scrub = function(val) {
+    const { vid } = playerCtx();
+    if (!vid || !isFinite(vid.duration)) return;
+    scrubbing = true;
+    vid.currentTime = (Number(val) / 1000) * vid.duration;
+    updateClockNow();
+    clearTimeout(window.__scrubT);
+    window.__scrubT = setTimeout(() => { scrubbing = false; }, 250);
+  };
+
+  // Place the little marker on the scrub bar at the release (stamp) point.
+  function positionStampTick(vid, v) {
+    const tick = document.getElementById('stampTick');
+    if (!tick) return;
+    if (!v || v.releaseFileTime == null || !isFinite(vid.duration) || vid.duration <= 0) { tick.hidden = true; return; }
+    tick.style.left = Math.max(0, Math.min(1, v.releaseFileTime / vid.duration)) * 100 + '%';
+    tick.hidden = false;
+  }
+
+  /* ---------- buffering: hold the UI until the clip can play through ----------
+     Marking must never be possible on a half-loaded clip, and the video element
+     is never rebuilt mid-session, so this runs once per loaded clip. */
+  function setReady(ready) {
+    const overlay = document.getElementById('vidLoading');
+    const markBtn = document.getElementById('markBtn');
+    if (overlay) overlay.style.display = ready ? 'none' : '';
+    if (markBtn) markBtn.disabled = !ready;
+    document.querySelectorAll('.transport .tbtn').forEach(b => { b.disabled = !ready; });
+  }
+  function attachVideoEvents() {
+    const vid = document.getElementById('vid');
+    if (!vid) return;
+    // Keep the chosen slow-mo across clips. load() resets playbackRate to 1,
+    // so (re)apply it once metadata is ready, not just now.
+    const applySpeed = () => { vid.playbackRate = state.speed || 1; };
+    applySpeed();
+    const v0 = currentVideo();
+    // Start stamped clips at the release moment, and mark it on the scrub bar,
+    // once we know the duration.
+    let jumped = false;
+    const onMeta = () => {
+      applySpeed();
+      // Size the video box to the clip's real aspect ratio (no wasted width).
+      if (vid.videoWidth && vid.videoHeight) {
+        const stage = vid.closest('.vid-stage');
+        if (stage) stage.style.setProperty('--vid-ar', vid.videoWidth + ' / ' + vid.videoHeight);
+      }
+      // For stamped clips, derive the ENCODED fps exactly from frame_count and
+      // the real file duration, then place the release at stampFrame / fileFps.
+      if (v0 && v0.stampFrame != null && v0.frameCount && isFinite(vid.duration) && vid.duration > 0) {
+        v0.fps = v0.frameCount / vid.duration;   // fileFps
+        v0.fpsMeasured = true;                    // trust this over passive detection
+        v0.releaseFileTime = v0.stampFrame / v0.fps;
+      }
+      positionStampTick(vid, v0);
+      if (!jumped && v0 && v0.releaseFileTime != null && isFinite(vid.duration)) {
+        jumped = true;
+        vid.currentTime = Math.min(v0.releaseFileTime, vid.duration);
+        updateClockNow();
+      }
+    };
+    vid.addEventListener('loadedmetadata', onMeta);
+
+    // Robust "ready" handling. The controls unlock as soon as the clip can be
+    // played/seeked, and — crucially — STAY unlocked. A 'waiting' during a
+    // frame-step seek used to disable everything with no event to re-enable it
+    // (while paused, 'playing' never fires), leaving the buffering overlay and
+    // buttons stuck. Now 'waiting' only shows the overlay on the FIRST load.
+    let everReady = false;
+    setReady(false);
+    const markReady = () => {
+      if (!everReady) { everReady = true; applySpeed(); }
+      setReady(true);
+    };
+    vid.addEventListener('loadeddata', () => { if (vid.readyState >= 2) markReady(); });
+    vid.addEventListener('canplay', markReady);
+    vid.addEventListener('canplaythrough', markReady);
+    vid.addEventListener('playing', markReady);
+    vid.addEventListener('seeked', () => { if (everReady) setReady(true); updateClockNow(); });
+    vid.addEventListener('waiting', () => { if (!everReady) setReady(false); });
+    vid.addEventListener('play', updateClockNow);
+    vid.addEventListener('pause', updateClockNow);
+    vid.addEventListener('error', () => {
+      const overlay = document.getElementById('vidLoading');
+      if (overlay) overlay.innerHTML = 'Could not load this clip. Reload the page, or check the file.';
+    });
+    // Safety net: never leave the overlay stuck if the browser is stingy with
+    // 'canplaythrough' — once metadata is in, unlock after a short grace period.
+    setTimeout(() => { if (!everReady && vid.readyState >= 1) markReady(); }, 4000);
+    if (vid.readyState >= 2) markReady();
+    vid.load();
+
+    // Fallback frame-rate detection from rendered frames — ONLY for clips with
+    // no stamp.json (frameCount is our deterministic source when present).
+    // This must never touch a stamped clip's fps: onMeta() has already computed
+    // it exactly from frame_count/duration, and a stamped clip's frame numbers
+    // are load-bearing for CRT math. Passive playback timing is noisy (display
+    // refresh, dropped frames) and previously raced onMeta, silently
+    // overwriting the correct fps the moment the student pressed Play —
+    // which made every frame-step jump the wrong amount of real time.
+    if (v0 && !v0.frameCount) {
+      detectFps(vid, fps => {
+        if (fps && isFinite(fps) && fps > 1 && !v0.frameCount) {
+          v0.fps = fps;
+          v0.fpsMeasured = true;
+          updateClockNow();   // refresh the "frame N · X fps" readout
+        }
+      });
     }
-    await fetch(SHEET_ENDPOINT, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify(payload)
+  }
+
+  /* Measures frame rate from the interval between real rendered frames while
+     the clip is PLAYING (seeks are ignored), then snaps to the nearest standard
+     rate. This corrects the frame number + the fps stored with each mark; it
+     does NOT change the reported time, which is already exact real seconds. */
+  function detectFps(vid, onFps) {
+    if (!vid || !('requestVideoFrameCallback' in HTMLVideoElement.prototype)) return;
+    const intervals = [];
+    let last = null, frames = 0, finished = false;
+    const finish = () => {
+      if (finished) return; finished = true;
+      if (intervals.length < 4) return;
+      intervals.sort((a, b) => a - b);
+      const med = intervals[Math.floor(intervals.length / 2)];
+      if (!(med > 0)) return;
+      let fps = 1 / med;
+      // Snap to the NEAREST standard rate (not the first within range), so a
+      // true 30 fps clip reports 30 rather than the adjacent 29.97.
+      const common = [23.976, 24, 25, 29.97, 30, 48, 50, 59.94, 60, 120];
+      let best = null, bestDiff = 0.5;
+      for (const c of common) {
+        const d = Math.abs(c - fps);
+        if (d < bestDiff) { best = c; bestDiff = d; }
+      }
+      onFps(best != null ? best : Math.round(fps * 1000) / 1000);
+    };
+    const onFrame = (now, meta) => {
+      if (last != null && !vid.paused) {
+        const dt = meta.mediaTime - last;
+        if (dt > 0.0002 && dt < 0.2) intervals.push(dt);   // ignore pause/seek jumps
+      }
+      last = meta.mediaTime;
+      if (intervals.length >= 15) return finish();
+      if (++frames < 150) vid.requestVideoFrameCallback(onFrame); else finish();
+    };
+    vid.requestVideoFrameCallback(onFrame);
+  }
+
+  /* Play/pause + precise frame stepping (pauses, then moves ±1 frame). */
+  function togglePlay() {
+    const { vid } = playerCtx();
+    if (!vid) return;
+    if (vid.paused) vid.play().catch(() => {}); else vid.pause();
+    updateClockNow();
+  }
+  function stepFrames(n) {
+    const { vid, fps } = playerCtx();
+    if (!vid) return;
+    vid.pause();
+    const frame = frameOf(vid.currentTime, fps);          // floor-based: steps both ways
+    const lastFrame = isFinite(vid.duration) ? Math.max(0, Math.ceil(vid.duration * fps) - 1) : Infinity;
+    const target = Math.min(Math.max(0, frame + n), lastFrame);
+    // Aim at the frame's midpoint so we land inside it, never on its boundary.
+    vid.currentTime = (target + 0.5) / fps;
+    updateClockNow();
+  }
+
+  /* Keyboard (player only): Space=play/pause, ←/→ or , . =frame step
+     (Shift = 10 frames), ↑/↓ or J/L = 1 s, M=mark, R=restart. */
+  function onPlayerKey(e) {
+    if (state.view !== 'player') return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    const step = e.shiftKey ? 10 : 1;
+    switch (e.code) {
+      case 'Space': case 'KeyK': e.preventDefault(); togglePlay(); break;
+      case 'ArrowLeft': case 'Comma': e.preventDefault(); stepFrames(-step); break;
+      case 'ArrowRight': case 'Period': e.preventDefault(); stepFrames(step); break;
+      case 'ArrowDown': case 'KeyJ': e.preventDefault(); seekBy(-1); break;
+      case 'ArrowUp': case 'KeyL': e.preventDefault(); seekBy(1); break;
+      case 'KeyM': e.preventDefault(); window.__act('mark'); break;
+      case 'KeyN': e.preventDefault(); window.__act('submit'); break;
+      case 'KeyR': e.preventDefault(); window.__act('restart'); break;
+      default: return;
+    }
+  }
+  document.addEventListener('keydown', onPlayerKey, true);
+
+  function openVideo(index) {
+    state.vidIndex = index;
+    state.marked = null;
+    state.msg = '';
+    state.err = '';
+    state.view = 'player';
+  }
+
+  /* ---------- actions ---------- */
+  window.__act = async function(act, id) {
+    state.msg = ''; state.err = '';
+
+    if (act === 'theme') return toggleTheme();
+    if (act === 'export') return exportCsv();
+
+    if (act === 'login') {
+      const name = document.getElementById('f-name').value.trim();
+      const status = document.getElementById('f-status').value;
+      const age = document.getElementById('f-age').value;
+      if (!name || !status) { state.err = 'Name and status are required.'; return render(); }
+      state.user = { name, status, age };
+      state.view = 'collections';
+      return render();
+    }
+    if (act === 'logout') {
+      state.user = null; state.view = 'login'; state.col = null; state.vidIndex = 0; state.marked = null;
+      try { localStorage.removeItem(SESSION_KEY); } catch {}
+      return render();
+    }
+    if (act === 'opencol') { state.col = id; state.view = 'videos'; return render(); }
+    if (act === 'backcols') { state.view = 'collections'; state.col = null; return render(); }
+    if (act === 'openvid') { openVideo(Number(id)); return render(); }
+
+    if (act === 'prev') { if (state.vidIndex > 0) openVideo(state.vidIndex - 1); return render(); }
+    if (act === 'next') {
+      const col = COLLECTIONS.find(c => c.id === state.col);
+      if (state.vidIndex < col.videos.length - 1) openVideo(state.vidIndex + 1);
+      return render();
+    }
+    if (act === 'restart') {
+      const vid = document.getElementById('vid');
+      if (vid) { vid.currentTime = 0; vid.play().catch(() => {}); }
+      return;
+    }
+
+    // Transport controls mutate the <video> in place — never re-render here,
+    // or the element is rebuilt and playback position is lost.
+    if (act === 'playpause') { togglePlay();   return; }
+    if (act === 'stepback')  { stepFrames(-1); return; }
+    if (act === 'stepfwd')   { stepFrames(1);  return; }
+    if (act === 'jumpback')  { seekBy(-1);     return; }
+    if (act === 'jumpfwd')   { seekBy(1);      return; }
+    if (act === 'speed') {   // slow-mo doesn't change the marked time, only how it plays
+      state.speed = Number(id) || 1;
+      const { vid } = playerCtx();
+      if (vid) vid.playbackRate = state.speed;
+      document.querySelectorAll('.speed-btn').forEach(b =>
+        b.classList.toggle('active', b.textContent === (state.speed === 1 ? '1×' : state.speed + '×')));
+      return;   // no render — must not rebuild the <video>
+    }
+
+    // Marking must NOT call render() — that would rebuild <video> and re-buffer.
+    if (act === 'mark') {
+      const vidEl = document.getElementById('vid');
+      if (!vidEl || vidEl.currentTime <= 0) { state.err = 'Play the clip first, then mark.'; return renderMarkPanel(); }
+      vidEl.pause();
+      const v = currentVideo();
+      if (v && v.stampFrame != null && v.fps && frameInFile(v, vidEl.currentTime) < v.stampFrame) {
+        state.err = `That's before the release (frame ${v.stampFrame}). Step forward past the release, then mark the colour return.`;
+        return renderMarkPanel();
+      }
+      state.marked = vidEl.currentTime;
+      updateClockNow();
+      return renderMarkPanel();
+    }
+    if (act === 'remark') { state.marked = null; return renderMarkPanel(); }
+
+    if (act === 'submit') {
+      if (state.saving) return;
+      const col = COLLECTIONS.find(c => c.id === state.col);
+      const v = col.videos[state.vidIndex];
+      const fps = Number(v.fps) || 30;
+      const goNext = () => {
+        const hasNext = state.vidIndex < col.videos.length - 1;
+        if (hasNext) { openVideo(state.vidIndex + 1); }
+        else { state.view = 'videos'; state.marked = null; state.msg = 'Collection complete — thank you!'; }
+        return render();
+      };
+
+      // No mark → treat the green button as a plain "skip to next clip".
+      if (state.marked == null) return goNext();
+
+      const crt = crtAt(v, state.marked);
+      const rawTime = Number(state.marked.toFixed(3));           // file position (s) of the mark
+      const markedFrame = frameInFile(v, state.marked);           // recording frame at the mark
+      const payload = {
+        name: state.user.name,
+        status: state.user.status,
+        age: state.user.age,
+        collection: col.name,
+        videoIndex: state.vidIndex + 1,
+        videoTitle: v.title,
+        videoId: v.videoId || null,   // FK into the Supabase `videos` table
+        // timeSeconds is the study value: real CRT since release when stamped,
+        // otherwise the raw mark time.
+        timeSeconds: crt != null ? Number(Math.max(0, crt).toFixed(3)) : rawTime,
+        crtSeconds: crt != null ? Number(Math.max(0, crt).toFixed(3)) : '',
+        rawTimeSeconds: rawTime,
+        stampTimeSeconds: v.releaseFileTime != null ? Number(v.releaseFileTime.toFixed(3)) : '',
+        fps: v.realFps != null ? Number(v.realFps.toFixed(3)) : fps,   // capture fps (drives CRT)
+        frameIndex: markedFrame,
+        stampFrame: v.stampFrame != null ? v.stampFrame : '',
+        submittedAt: new Date().toISOString()
+      };
+      // 1) Store LOCALLY first — this can never fail, so the mark is safe even
+      //    if the Excel helper (or, later, the network) is down.
+      const rec = { ...payload, synced: false };
+      annotations.push(rec);
+      saveAnnotations();
+      // 2) Try to push to the backend in the background; a failure just leaves
+      //    the record queued (the header shows "N unsaved" to retry later).
+      state.saving = true; renderMarkPanel();
+      try {
+        await saveToExcel(payload);
+        rec.synced = true;
+        saveAnnotations();
+      } catch (e) { /* stays queued; flushQueue() retries */ }
+      state.saving = false;
+      return goNext();   // always advance — the annotation is already stored
+    }
+
+    if (act === 'retrysync') { await flushQueue(); return render(); }
+  };
+
+  /* Push any annotations that never reached the backend. Stops on the first
+     failure (backend still down) and leaves the rest queued. */
+  async function flushQueue() {
+    const pending = annotations.filter(a => a.synced === false);
+    for (const a of pending) {
+      try { await saveToExcel(a); a.synced = true; }
+      catch { break; }
+    }
+    saveAnnotations();
+  }
+
+  // Re-render on system theme change when the user hasn't pinned a theme.
+  if (window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
+      if (!document.documentElement.getAttribute('data-theme')) render();
     });
   }
 
-  window.__act = async function(act, id) {
-    state.msg=''; state.err='';
-    if (act==='login') {
-      const name=document.getElementById('f-name').value.trim();
-      const status=document.getElementById('f-status').value;
-      const age=document.getElementById('f-age').value;
-      if (!name||!status) { state.err='Name and status are required.'; return render(); }
-      state.user = { name, status, age };
-      state.view='collections'; return render();
+  // Auto-hide the sticky header on scroll-down (reclaims space, esp. on phones);
+  // it slides back in the moment you scroll up.
+  (() => {
+    const hdr = document.querySelector('.hdr');
+    if (!hdr) return;
+    let lastY = 0, ticking = false;
+    const apply = () => {
+      const y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+      if (y > lastY + 5 && y > 70) hdr.classList.add('hdr-hidden');      // scrolling down
+      else if (y < lastY - 5 || y <= 4) hdr.classList.remove('hdr-hidden'); // scrolling up / at top
+      lastY = y; ticking = false;
+    };
+    window.addEventListener('scroll', () => {
+      if (!ticking) { requestAnimationFrame(apply); ticking = true; }
+    }, { passive: true });
+  })();
+
+  /* ---------- load videos + collections from Supabase ---------- */
+  /* The `videos` table already holds every stamp field that used to live in a
+     per-clip .stamp.json, so there's no folder to scrape and no JSON to fetch.
+     Each .mp4 is served from the public Storage bucket by its storage_path. */
+  async function discoverAll() {
+    let cols = [], vids = [];
+    try {
+      const [colRes, vidRes] = await Promise.all([
+        fetch(`${REST_URL}/collections?select=*&order=sort_order`, { headers: SUPA_HEADERS, cache: 'no-store' }),
+        fetch(`${REST_URL}/videos?select=*&order=collection_id,video_number`, { headers: SUPA_HEADERS, cache: 'no-store' })
+      ]);
+      if (colRes.ok) cols = await colRes.json();
+      if (vidRes.ok) vids = await vidRes.json();
+    } catch { /* network down — fall through to fallback below */ }
+
+    const built = [];
+    for (const c of cols) {
+      const clips = vids
+        .filter(v => v.collection_id === c.id)
+        .sort((a, b) => a.video_number - b.video_number)
+        .map(v => {
+          const realFps = (v.frame_count && v.recording_duration_s)
+            ? v.frame_count / v.recording_duration_s
+            : (Number(v.capture_fps) || null);
+          return {
+            id: c.id + '-' + v.video_number,
+            videoId: v.id,                 // UUID FK for annotations
+            title: v.title || ('CRT Test ' + String(v.video_number).padStart(2, '0')),
+            file: v.storage_path,
+            url: BUCKET_PUBLIC_URL + v.storage_path.split('/').map(encodeURIComponent).join('/'),
+            // fileFps: encoded rate of the .mp4 (used for frame stepping and for
+            // turning video-time into a frame number). Refined once metadata loads.
+            fps: Number(FPS_OVERRIDES[v.storage_path]) || Number(v.encoded_fps) || DEFAULT_FPS,
+            // realFps: true CAPTURE rate; CRT is bridged by frame number:
+            //   real CRT = (markedFrame − stampFrame) / realFps.
+            realFps: realFps,
+            stampFrame: v.stamped_frame != null ? v.stamped_frame : null,
+            stamped: !!v.stamped,
+            frameCount: v.frame_count != null ? v.frame_count : null,
+            recDuration: v.recording_duration_s != null ? v.recording_duration_s : null,
+            stampTimeS: v.stamp_time_s != null ? v.stamp_time_s : null
+          };
+        });
+      if (clips.length) built.push({ id: c.id, name: c.name, icon: c.icon || '📁', videos: clips });
     }
-    if (act==='logout') { state.user=null; state.view='login'; return render(); }
-    if (act==='opencol') { state.col=id; state.view='videos'; return render(); }
-    if (act==='backcols') { state.view='collections'; state.col=null; return render(); }
-    if (act==='openvid') { state.vid=id; state.marked=null; state.view='player'; return render(); }
-    if (act==='mark') {
-      const vidEl=document.getElementById('vid');
-      if (!vidEl||!vidEl.currentTime) { state.err='Play the video first, then mark.'; return render(); }
-      state.marked=vidEl.currentTime; return render();
+
+    if (built.length) {
+      COLLECTIONS = built;
+    } else if (!COLLECTIONS.length) {
+      COLLECTIONS = MANUAL_COLLECTIONS.map(c => ({ ...c }));
     }
-    if (act==='remark') { state.marked=null; return render(); }
-    if (act==='submit') {
-      const col = COLLECTIONS.find(c => c.id===state.col);
-      const v = col.videos.find(x => x.id===state.vid);
-      const payload = {
-        name: state.user.name, status: state.user.status, age: state.user.age,
-        collection: col.name, videoTitle: v.title,
-        timeSeconds: Number(state.marked.toFixed(3)),
-        submittedAt: new Date().toISOString()
-      };
-      try {
-        await submitToSheet(payload);
-        state.msg='Saved. Thank you!';
-      } catch(e) {
-        state.err='Could not reach the data sheet. Ask the researcher to check the setup. (Your time was: ' + payload.timeSeconds + 's)';
-      }
-      return render();
+    // Keep the user on a valid screen if their current collection vanished.
+    const activeCol = COLLECTIONS.find(c => c.id === state.col);
+    if (state.col && !activeCol) {
+      state.view = state.user ? 'collections' : 'login';
+      state.col = null;
+      state.vidIndex = 0;
+    } else if (activeCol) {
+      // Clamp a restored video index to the collection's real length.
+      if (state.vidIndex < 0 || state.vidIndex >= activeCol.videos.length) state.vidIndex = 0;
     }
-  };
+    // A restored player/videos view with no valid collection falls back gracefully.
+    if ((state.view === 'player' || state.view === 'videos') && !COLLECTIONS.find(c => c.id === state.col)) {
+      state.view = state.user ? 'collections' : 'login';
+    }
+    render();
+  }
 
   render();
+  discoverAll();
+  flushQueue().then(() => render());   // retry any marks left unsaved from a previous session
 })();
 </script>
 </body>
