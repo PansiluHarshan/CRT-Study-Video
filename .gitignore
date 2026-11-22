@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
+env/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Node build scratch (contains a symlink into a machine-local cache)
+work/
+
+# Collected data - generated at runtime, not source
+data.xlsx
+
+# Personal analysis scripts (holds the service key) and its data backups
+analysis.py
+analysis new.py
+analysis old.py
+backups/
+
+# Video files and metadata (never commit videos or their generated stamp files)
+videos/
+*.mp4
+*.webm
+*.mov
+*.m4v
+*.stamp.json
+# ...except the walkthrough demo: unlike the study clips (which live in
+# Supabase Storage) this one is a site asset GitHub Pages has to serve.
+!assets/intro-demo.mp4
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.bak
+
+# Supabase service key / local uploader settings - NEVER commit
+studio_config.json
+studio_log.txt
+.env

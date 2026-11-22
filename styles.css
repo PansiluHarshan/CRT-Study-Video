@@ -1,0 +1,2007 @@
+/* ============================================================
+   CRT Perception Study - theme + layout
+   Light + dark via CSS variables. Responsive: phone/tablet/desktop.
+   ============================================================ */
+
+:root {
+  --bg:        #F2F5F4;
+  --surface:   #FFFFFF;
+  --surface-2: #F7F9F8;
+  --ink:       #0E2A2F;
+  --ink-2:     #16383E;
+  --line:      #D7E0DE;
+  --muted:     #5C7370;
+  --teal:      #1E7A6F;
+  --teal-2:    #166055;
+  --teal-soft: #E3F0ED;
+  --pulse:     #D8352A;
+  --pulse-2:   #B52A21;
+  --pulse-soft:#FBE9E7;
+  --go:        #16A34A;
+  --go-2:      #12833C;
+  --header-bg: #0E2A2F;
+  --header-fg: #F7F9F8;
+  --shadow:    0 1px 2px rgba(14, 42, 47, .06), 0 6px 20px rgba(14, 42, 47, .05);
+  --shadow-lg: 0 8px 34px rgba(14, 42, 47, .12);
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --radius: 14px;
+  --radius-sm: 10px;
+}
+
+:root[data-theme="dark"] {
+  --bg:        #0B1416;
+  --surface:   #13252B;
+  --surface-2: #0F1D22;
+  --ink:       #E9F1EF;
+  --ink-2:     #CFDedb;
+  --line:      #274240;
+  --muted:     #8FA9A5;
+  --teal:      #38B7A3;
+  --teal-2:    #2C9686;
+  --teal-soft: #16332E;
+  --pulse:     #F26B60;
+  --pulse-2:   #D8352A;
+  --pulse-soft:#3A211F;
+  --go:        #22C55E;
+  --go-2:      #16A34A;
+  --header-bg: #081012;
+  --header-fg: #E9F1EF;
+  --shadow:    0 1px 2px rgba(0,0,0,.4), 0 6px 22px rgba(0,0,0,.35);
+  --shadow-lg: 0 10px 40px rgba(0,0,0,.5);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:        #0B1416;
+    --surface:   #13252B;
+    --surface-2: #0F1D22;
+    --ink:       #E9F1EF;
+    --ink-2:     #CFDedb;
+    --line:      #274240;
+    --muted:     #8FA9A5;
+    --teal:      #38B7A3;
+    --teal-2:    #2C9686;
+    --teal-soft: #16332E;
+    --pulse:     #F26B60;
+    --pulse-2:   #D8352A;
+    --pulse-soft:#3A211F;
+    --go:        #22C55E;
+    --go-2:      #16A34A;
+    --header-bg: #081012;
+    --header-fg: #E9F1EF;
+    --shadow:    0 1px 2px rgba(0,0,0,.4), 0 6px 22px rgba(0,0,0,.35);
+    --shadow-lg: 0 10px 40px rgba(0,0,0,.5);
+  }
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+/* iOS paints its own grey box over every tap target. The app already has
+   :active states for that feedback, so switch the platform one off rather
+   than have both fire on one press. */
+button, a, input, select, textarea, [onclick] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  transition: background .2s ease, color .2s ease;
+}
+
+h1, h2, h3 { font-family: 'Space Grotesk', system-ui, sans-serif; line-height: 1.2; }
+
+/* ---------- Header ---------- */
+.hdr {
+  background: var(--header-bg);
+  color: var(--header-fg);
+  /* viewport-fit=cover lets the page run under the notch and the rounded
+     corners, so the header has to hold itself clear of them: without this the
+     brand sits under the status bar on a notched iPhone, and under the camera
+     cutout once the phone is turned sideways. The plain padding stays first
+     as the fallback for anything without env(). */
+  padding: 14px clamp(14px, 4vw, 26px);
+  padding-top: max(14px, env(safe-area-inset-top));
+  padding-right: max(clamp(14px, 4vw, 26px), env(safe-area-inset-right));
+  padding-left: max(clamp(14px, 4vw, 26px), env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.hdr .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.hdr .dot {
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--pulse);
+  box-shadow: 0 0 0 4px rgba(216, 53, 42, .25);
+  flex: none;
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{ transform: scale(1); opacity:1 } 50%{ transform: scale(.82); opacity:.6 } }
+.hdr h1 { font-size: clamp(15px, 3.4vw, 18px); font-weight: 700; }
+.hdr .sub { font-size: 11px; opacity: .62; font-family: var(--mono); }
+.hdr .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hdr .who { font-size: 12.5px; opacity: .85; display: none; }
+@media (min-width: 620px) { .hdr .who { display: inline; } }
+
+.icon-btn, .hdr button {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,.28);
+  color: var(--header-fg);
+  border-radius: 9px;
+  padding: 7px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background .15s, border-color .15s;
+}
+.icon-btn:hover, .hdr button:hover { background: rgba(255,255,255,.14); }
+.icon-btn.square { padding: 7px 9px; }
+.hdr button.sync-warn {
+  border-color: rgba(242,196,96,.55);
+  background: rgba(242,196,96,.16);
+  color: #F5D488;
+  font-weight: 600;
+}
+.hdr button.sync-warn:hover { background: rgba(242,196,96,.28); }
+
+/* ---------- Layout ---------- */
+.wrap {
+  padding: clamp(18px, 4vw, 30px) clamp(14px, 4vw, 26px) 40px;
+  max-width: 1000px;
+  margin: 0 auto;
+  width: 100%;
+  flex: 1;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(18px, 4vw, 26px);
+  box-shadow: var(--shadow);
+}
+
+.page-head { margin-bottom: 18px; }
+.page-head h2 { font-size: clamp(20px, 5vw, 26px); margin-bottom: 4px; }
+
+/* ---------- Fields ---------- */
+.field { margin-bottom: 15px; }
+.field label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 6px; color: var(--ink-2); }
+.field input, .field select {
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  /* 16px is a hard iOS requirement, not a taste call: Safari on iPhone zooms
+     the whole page in when a focused field is smaller than this, and never
+     zooms back out - the form is left half off-screen. Same for the feedback
+     textarea below. */
+  font-size: 16px;
+  font-family: 'Inter', sans-serif;
+  background: var(--surface-2);
+  color: var(--ink);
+  transition: border-color .15s, box-shadow .15s;
+}
+.field input:focus, .field select:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--teal-soft);
+}
+
+.field-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* ---- Returning-participant confirm ----
+   Appears under the name field once a blur-triggered lookup resolves.
+   Degrades to nothing at all when the lookup fails or isn't installed. */
+.name-confirm {
+  margin-top: 9px;
+  padding: 11px 13px;
+  background: var(--teal-soft);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+.name-confirm p { margin: 0 0 9px; color: var(--ink); line-height: 1.5; }
+.name-confirm-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.link-btn {
+  background: none; border: none; padding: 0;
+  font-family: 'Inter', sans-serif; font-size: 12.5px; font-weight: 600;
+  color: var(--muted); cursor: pointer;
+  text-decoration: underline; text-underline-offset: 2px;
+}
+.link-btn:hover { color: var(--ink); }
+
+/* ==========================================================================
+   Login screen: sign-in card + "About this research" panel.
+   Desktop puts the panel to the RIGHT of the form; phones stack it BELOW.
+   ========================================================================== */
+.login-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+  max-width: 1000px;
+  margin: 4px auto;
+}
+.login-card { margin: 0; }
+/* Subordinate to the study title above it - this is a form label, not a
+   second headline competing with the name of the study. */
+.login-card .page-head h2 { font-size: clamp(15.5px, 2vw, 17px); }
+.login-card .page-head { margin-bottom: 10px; }
+/* Trims the login page specifically (not every card sitewide - the player
+   and other views keep their normal padding/spacing) so the title, intro,
+   and the Start button all fit a 1366x768 laptop screen without scrolling. */
+body[data-view="login"] .wrap { padding-top: clamp(10px, 2vw, 16px); }
+.login-card.card { padding: clamp(16px, 3vw, 22px); }
+.login-card .field { margin-bottom: 11px; }
+.about-panel { padding: clamp(16px, 2.4vw, 22px); }
+
+/* ---- Study title + one-paragraph introduction ----
+   Spans the full grid so it is read BEFORE either column: the study is named,
+   then explained, and only then does the form start asking for details. */
+.study-hero {
+  grid-column: 1 / -1;
+  margin-bottom: 2px;
+}
+.hero-eyebrow {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 1.7px;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 6px;
+}
+.hero-title {
+  font-family: 'Space Grotesk', sans-serif;
+  /* Capped lower than a typical hero (was 38px): this sits above a form the
+     participant still has to fill in and submit, so it should read as a
+     clear page title, not claim the vertical space a full splash headline
+     would - that space is what pushed the Start button below the fold. */
+  font-size: clamp(21px, 3vw, 28px);
+  line-height: 1.18;
+  letter-spacing: -0.4px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 8px;
+  /* Keeps "(CRT)" from being stranded alone on a line of its own. */
+  text-wrap: balance;
+}
+.hero-lede {
+  font-size: clamp(13.5px, 1.4vw, 15px);
+  line-height: 1.55;
+  color: var(--ink-2);
+  margin: 0;
+  /* Runs the full width of the hero (which spans both columns) so the
+     introduction is a few wide lines rather than a tall narrow block - that
+     is what keeps the form and panel below it on one screen without scroll.
+     No max-width cap here on purpose. */
+  max-width: none;
+}
+
+.about-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+  padding: clamp(20px, 3vw, 30px);
+}
+
+/* ---- Sign-in cards: lift + a light that follows the cursor ----
+   Gives the two cards some life under a real mouse. The lift is CSS-only; the
+   glow needs the pointer position, which setupPointerGlow() writes to --mx/--my
+   (it runs only for a fine pointer and never under reduced motion). The glow
+   layer is a ::before UNDER the content (z-index 0 vs the children's 1), so it
+   lights the card without ever tinting the text on top of it. */
+.login-card, .about-panel {
+  position: relative;
+  transition: transform .28s cubic-bezier(.22,.8,.3,1), box-shadow .28s ease;
+}
+.login-card > *, .about-panel > * { position: relative; z-index: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .login-card:hover, .about-panel:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+  .login-card::before, .about-panel::before {
+    content: "";
+    position: absolute; inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .35s ease;
+    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--teal) 15%, transparent) 0%, transparent 62%);
+  }
+  .login-card:hover::before, .about-panel:hover::before { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-card, .about-panel { transition: none; }
+  .login-card:hover, .about-panel:hover { transform: none; }
+}
+
+/* ---- Pull quote with 66 / 99 quote marks ---- */
+.about-quote {
+  position: relative;
+  margin: 0 0 22px;
+  padding: 4px 26px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.about-quote blockquote {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(16px, 2vw, 19px);
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--ink);
+}
+.about-quote .qm {
+  position: absolute;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 58px;
+  line-height: 1;
+  color: var(--teal);
+  opacity: .5;
+  pointer-events: none;
+  user-select: none;
+}
+.about-quote .qm.open  { top: -10px; left: -6px; }
+.about-quote .qm.close { bottom: 0; right: -2px; }
+
+/* ---- Body copy ---- */
+.about-eyebrow {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 1.7px;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 8px;
+}
+.about-body h3 {
+  font-size: clamp(17px, 2.2vw, 21px);
+  line-height: 1.3;
+  margin-bottom: 10px;
+}
+.about-body p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink-2);
+  margin-bottom: 16px;
+}
+
+.about-note {
+  border-left: 3px solid var(--teal);
+  background: var(--surface-2);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 13px 15px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.about-note b { color: var(--ink); }
+
+.about-foot {
+  margin: 16px 0 0 !important;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* ---- "Read more about this study" trigger ----
+   Kept to a single compact line rather than an always-open block, so the
+   full research details don't add height to the login page itself. */
+.about-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--teal);
+  cursor: pointer;
+}
+.about-more:hover { color: var(--teal-2); text-decoration: underline; }
+.about-more .ic { transition: transform .15s; }
+.about-more:hover .ic { transform: translateX(2px); }
+
+/* ==========================================================================
+   Hamburger button + side drawer (site navigation)
+   ========================================================================== */
+/* Selector carries .hdr so it outranks the generic `.hdr button` rule above,
+   which would otherwise force align-items:center and collapse the three bars
+   to zero width (an empty box). */
+.hdr .menu-btn {
+  display: inline-flex; flex-direction: column;
+  align-items: stretch; justify-content: center; gap: 4px;
+  width: 38px; height: 34px;
+  padding: 0 8px;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 9px;
+  cursor: pointer;
+  flex: none;
+  transition: background .15s;
+}
+.hdr .menu-btn:hover { background: rgba(255,255,255,.14); }
+.hdr .menu-btn span {
+  display: block; width: 100%; height: 2px; border-radius: 2px;
+  background: var(--header-fg);
+  transition: transform .2s, opacity .2s;
+}
+.hdr .menu-btn[aria-expanded="true"] span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.hdr .menu-btn[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.hdr .menu-btn[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+.drawer-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(4, 10, 12, .55);
+  -webkit-backdrop-filter: blur(2px);   /* Safari, iOS included, needs the prefix */
+  backdrop-filter: blur(2px);
+  z-index: 60;
+  animation: modalFade .18s ease both;
+}
+.drawer {
+  position: fixed; top: 0; left: 0; bottom: 0;
+  width: min(300px, 84vw);
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+  z-index: 61;
+  display: flex; flex-direction: column;
+  padding: 14px;
+  animation: drawerIn .22s cubic-bezier(.22,.8,.3,1) both;
+}
+@keyframes drawerIn { from { transform: translateX(-100%); } to { transform: none; } }
+.drawer-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 4px 14px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.drawer-title {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 1.6px;
+  text-transform: uppercase; color: var(--muted);
+}
+.drawer-close {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface-2); color: var(--ink-2);
+  cursor: pointer; transition: background .15s, color .15s;
+}
+.drawer-close:hover { background: var(--pulse-soft); color: var(--pulse); }
+.drawer-link {
+  display: flex; align-items: center; gap: 11px;
+  width: 100%;
+  padding: 12px 12px;
+  margin-bottom: 4px;
+  background: transparent; border: none; border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif; font-size: 14.5px; font-weight: 600;
+  color: var(--ink); text-align: left; cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.drawer-link:hover { background: var(--surface-2); }
+.drawer-link.active { background: var(--teal-soft); color: var(--teal); }
+.drawer-link .ic { color: var(--teal); flex: none; }
+.drawer-link.small { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.drawer-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); }
+
+/* ==========================================================================
+   About page (full screen)
+   ========================================================================== */
+.about-page { max-width: 760px; margin: 0 auto; padding-bottom: 40px; }
+.about-top { margin-bottom: 20px; }
+.about-hero { margin-bottom: 30px; }
+.about-h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(24px, 4vw, 34px);
+  line-height: 1.15; letter-spacing: -0.5px;
+  margin: 6px 0 14px;
+  text-wrap: balance;
+}
+.about-lede {
+  font-size: clamp(15px, 1.8vw, 17px);
+  line-height: 1.65; color: var(--ink-2); margin: 0;
+}
+.about-sec {
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+}
+.about-sec h3 {
+  font-size: clamp(17px, 2.2vw, 20px);
+  margin-bottom: 12px;
+}
+.about-sec p { font-size: 14.5px; line-height: 1.7; color: var(--ink-2); margin-bottom: 12px; }
+.about-sec p:last-child { margin-bottom: 0; }
+.about-quiet { font-size: 13px !important; color: var(--muted) !important; }
+
+.about-steps-list { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 10px; }
+.about-steps-list li { font-size: 14.5px; line-height: 1.65; color: var(--ink-2); }
+.about-steps-list b, .about-bullets b { color: var(--ink); }
+.about-bullets { margin: 14px 0 0; padding-left: 20px; display: grid; gap: 9px; }
+.about-bullets li { font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+
+.about-facts {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.about-facts > div { display: grid; gap: 2px; }
+.about-facts dt {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.about-facts dd {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.about-inline-link {
+  color: var(--teal);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--teal) 45%, transparent);
+}
+.about-inline-link:hover { border-bottom-color: var(--teal); }
+/* Text that is still a [bracketed] placeholder is visibly a placeholder,
+   not mistaken for a real, confirmed detail. */
+.about-facts dd.placeholder {
+  font-style: italic;
+}
+
+/* Photo slots. A photo that hasn't been added yet shows a tidy labelled
+   frame rather than a broken image, so they can be dropped in one at a
+   time (see aboutPhoto() in index.html). */
+.about-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+.about-photo { margin: 0; }
+.about-photo img {
+  display: block; width: 100%; height: auto;
+  aspect-ratio: 4 / 3; object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+/* A designed graphic (e.g. a team infographic with names baked in) must
+   never be cropped the way a headshot can be - show it whole. */
+.about-photo.wide { grid-column: 1 / -1; }
+.about-photo.wide img { aspect-ratio: 3 / 2; object-fit: contain; }
+.about-photo figcaption {
+  margin-top: 7px; font-size: 12px; line-height: 1.45; color: var(--muted);
+}
+.about-photo.missing img { display: none; }
+.about-photo.missing::before {
+  content: "Photo to be added";
+  display: flex; align-items: center; justify-content: center;
+  aspect-ratio: 4 / 3;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--mono); font-size: 11px; letter-spacing: .5px;
+}
+
+/* ---- Feedback form ---- */
+.fb-form textarea {
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 16px; font-family: 'Inter', sans-serif; line-height: 1.55;
+  background: var(--surface-2); color: var(--ink);
+  resize: vertical; min-height: 110px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.fb-form textarea:focus {
+  outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-soft);
+}
+.fb-form .opt { color: var(--muted); font-weight: 400; }
+.fb-form .err a { color: inherit; text-decoration: underline; margin-left: 6px; }
+.fb-done {
+  padding: 20px;
+  background: var(--surface-2);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+.fb-done p { margin-bottom: 8px; font-size: 14.5px; }
+.fb-done .run-tick { margin: 0 auto 12px; }
+.about-credit {
+  margin: 34px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
+}
+.about-bottom { margin-top: 28px; }
+
+/* ---- Reveal on scroll ----
+   Pairs with setupReveals() in index.html. The hiding rule only ever applies
+   to elements JS has marked, so nothing here can leave content invisible on
+   its own - see the note on that function. */
+/* The section itself only fades; the MOVEMENT belongs to its contents below,
+   so the two don't compound into one long slide. */
+.reveal { opacity: 0; }
+.reveal.in { opacity: 1; transition: opacity .45s ease; }
+
+/* Inside a revealed section the text arrives in sequence - heading, then
+   paragraph, then whatever follows - so it reads as being written onto the
+   page rather than landing as one finished slab. */
+.reveal.in > * { animation: riseIn .5s cubic-bezier(.22,.8,.3,1) both; }
+.reveal.in > *:nth-child(1) { animation-delay: .04s; }
+.reveal.in > *:nth-child(2) { animation-delay: .10s; }
+.reveal.in > *:nth-child(3) { animation-delay: .16s; }
+.reveal.in > *:nth-child(4) { animation-delay: .22s; }
+.reveal.in > *:nth-child(5) { animation-delay: .28s; }
+.reveal.in > *:nth-child(6) { animation-delay: .34s; }
+.reveal.in > *:nth-child(n+7) { animation-delay: .40s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal.in { opacity: 1; transition: none; }
+  .reveal.in > * { animation: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-backdrop, .drawer { animation: none !important; }
+}
+
+@media (max-width: 520px) {
+  .about-facts { padding: 13px; gap: 10px; }
+  .about-sec { padding: 20px 0; }
+}
+
+@keyframes modalFade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---- Intro animation: plays once, then the page renders settled ---- */
+@keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes quoteIn { from { opacity: 0; transform: translateY(8px) scale(.6); } to { opacity: .5; transform: none; } }
+
+.login-layout.intro .study-hero  { animation: riseIn .55s cubic-bezier(.22,.8,.3,1) both; }
+.login-layout.intro .login-card  { animation: riseIn .55s cubic-bezier(.22,.8,.3,1) .08s both; }
+.login-layout.intro .about-panel { animation: riseIn .55s cubic-bezier(.22,.8,.3,1) .16s both; }
+/* Typewriter caret. It blinks while the quote types and keeps a slow, quieter
+   pulse afterwards so the panel never looks frozen while someone reads it. */
+.about-quote .caret {
+  display: inline-block;
+  width: 2px; height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.16em;
+  background: var(--teal);
+  animation: caretBlink .9s steps(1) infinite;
+}
+.about-quote.done .caret { animation: caretBlink 2.2s steps(1) infinite; opacity: .55; }
+@keyframes caretBlink { 0%,49%{opacity:1} 50%,100%{opacity:0} }
+.about-quote blockquote { min-height: 3.1em; }
+.login-layout.intro .about-quote .qm.open  { animation: quoteIn .5s cubic-bezier(.22,1.2,.4,1) .18s both; }
+.login-layout.intro .about-quote .qm.close { animation: quoteIn .5s cubic-bezier(.22,1.2,.4,1) .52s both; }
+.login-layout.intro .about-body > *  { animation: riseIn .5s cubic-bezier(.22,.8,.3,1) both; }
+.login-layout.intro .about-body > *:nth-child(1) { animation-delay: .40s; }
+.login-layout.intro .about-body > *:nth-child(2) { animation-delay: .46s; }
+.login-layout.intro .about-body > *:nth-child(3) { animation-delay: .52s; }
+.login-layout.intro .about-body > *:nth-child(4) { animation-delay: .58s; }
+.login-layout.intro .about-body > *:nth-child(5) { animation-delay: .64s; }
+.login-layout.intro .about-body > *:nth-child(6) { animation-delay: .70s; }
+
+/* ---- Ambient motion: keeps running until the viewer signs in ---- */
+/* A slow drift across the panel and a breathing pair of quote marks, both
+   very low amplitude - enough that the page feels alive while someone reads,
+   not enough to pull the eye away from the form. */
+@keyframes panelDrift {
+  0%,100% { background-position: 0% 0%; }
+  50%     { background-position: 0% 100%; }
+}
+@keyframes breathe {
+  0%,100% { opacity: .38; transform: scale(1); }
+  50%     { opacity: .62; transform: scale(1.07); }
+}
+@keyframes floatY {
+  0%,100% { transform: translateY(0); }
+  50%     { transform: translateY(-4px); }
+}
+.about-panel {
+  background-size: 100% 220%;
+  animation: panelDrift 14s ease-in-out infinite;
+}
+.about-quote .qm.open  { animation: breathe 5.5s ease-in-out infinite; }
+.about-quote .qm.close { animation: breathe 5.5s ease-in-out infinite 2.7s; }
+
+/* Phones: About sits BELOW the sign-in form. */
+/* Roomy desktops: same two equal columns, just a little more breathing room. */
+@media (min-width: 1180px) {
+  .login-layout { gap: 34px; }
+}
+/* Tablets in portrait: stack, but keep the panel comfortably wide. */
+@media (max-width: 980px) and (min-width: 861px) {
+  .login-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+}
+@media (max-width: 860px) {
+  .login-layout { grid-template-columns: 1fr; gap: 16px; margin-top: 4px; max-width: 560px; }
+  .about-quote { padding: 4px 20px 16px; }
+  .about-quote .qm { font-size: 44px; }
+  .about-body h3 { font-size: 17px; }
+}
+@media (max-width: 520px) {
+  .about-panel { padding: 18px 16px; }
+  .about-quote { padding: 2px 16px 14px; margin-bottom: 18px; }
+  .about-quote .qm { font-size: 36px; }
+  .about-quote blockquote { font-size: 15.5px; min-height: 4.2em; }
+}
+
+/* Motion-sensitive users get the finished state, no movement. */
+@media (prefers-reduced-motion: reduce) {
+  .login-layout.intro *,
+  .about-panel,
+  .about-quote .qm,
+  .about-quote .caret { animation: none !important; }
+  .about-quote .qm { opacity: .5; }
+  .about-quote .caret { opacity: 0; }
+}
+
+/* ==========================================================================
+   First-run onboarding: 3-page "Next / Next / Start" walkthrough shown once
+   after the first login. Same card/shadow/radius language as the rest of the
+   app; each page's illustration is built from plain shapes, no video asset.
+   ========================================================================== */
+/* ---- Phase 1: the three intro cards (restored) ---- */
+.onboard-layout {
+  display: flex;
+  justify-content: center;
+  padding: clamp(10px, 3vh, 30px) 0;
+}
+.onboard-card {
+  width: 100%;
+  max-width: 480px;
+  margin: 0;
+  animation: riseIn .45s cubic-bezier(.22,.8,.3,1) both;
+}
+.ob-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.onboard-card .ob-eyebrow {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+.onboard-card .ob-skip {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-family: 'Inter', sans-serif;
+  font-size: 12.5px;
+  cursor: pointer;
+  padding: 5px 7px;
+  border-radius: 6px;
+  transition: color .15s, background .15s;
+}
+.onboard-card .ob-skip:hover { color: var(--ink); background: var(--surface-2); }
+
+.ob-illo-wrap {
+  background: #04121a;   /* the illustrations' own backdrop */
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+/* Height follows the photographs rather than being fixed, so a picture is
+   never letterboxed or cropped to fit a box drawn for shapes. */
+.ob-scene { position: relative; display: flex; align-items: center; justify-content: center; }
+
+.ob-title { font-size: clamp(18px, 3vw, 21px); margin-bottom: 8px; }
+.ob-body { font-size: 13.5px; line-height: 1.6; color: var(--ink-2); margin-bottom: 18px; }
+.ob-body b { color: var(--ink); }
+
+.ob-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 18px; }
+.ob-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  border: none; padding: 0; cursor: pointer;
+  background: var(--line);
+  transition: background .2s, width .2s;
+}
+.ob-dot:hover { background: var(--teal-2); }
+.ob-dot.active { background: var(--teal); width: 22px; border-radius: 5px; }
+
+/* Each page of the walkthrough is a fresh render, so this stagger replays on
+   every Next and Back: the page assembles itself instead of swapping in as
+   one flat block, which is what makes a turn feel like a turn. Kept short -
+   the whole sequence is done in under half a second, because someone clicking
+   straight through three pages should never be waiting on it. */
+@keyframes obIlloIn {
+  from { opacity: 0; transform: scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+.onboard-card .ob-illo-wrap { animation: obIlloIn .5s cubic-bezier(.22,.8,.3,1) .04s both; }
+.onboard-card .ob-title     { animation: riseIn .45s cubic-bezier(.22,.8,.3,1) .11s both; }
+.onboard-card .ob-body      { animation: riseIn .45s cubic-bezier(.22,.8,.3,1) .17s both; }
+.onboard-card .ob-dots      { animation: riseIn .45s cubic-bezier(.22,.8,.3,1) .23s both; }
+.onboard-card .ob-nav       { animation: riseIn .45s cubic-bezier(.22,.8,.3,1) .29s both; }
+
+.ob-nav { display: flex; gap: 10px; }
+.ob-nav .btn.neutral { flex: 0 0 auto; }
+.ob-nav .ob-primary { flex: 1; }
+
+/* ---- Shared: one illustration tile ----
+   The walkthrough uses the study team's own illustrations of the test. Each
+   one is supplied on a dark tile (rgb 4,18,26); --ob-tile matches it so the
+   three read as a single set and sit flush on the card in light or dark. */
+.ob-scene { --ob-tile: #04121a; }
+.ob-shot {
+  margin: 0;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-cap-gap);
+}
+.ob-scene { --ob-cap: 26px; --ob-cap-gap: 7px; }
+.ob-shot img {
+  display: block;
+  width: 100%;
+  /* The width/height ATTRIBUTES on the tag reserve space while the picture
+     loads, but they also land as presentational height - which beats
+     aspect-ratio and stretches the frame. height:auto hands the shape back. */
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--ob-tile);
+}
+.ob-shot figcaption {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  line-height: 1.35;
+  color: var(--muted);
+  text-align: center;
+  /* Reserved rather than measured, so every caption occupies the same space
+     whether it wraps to one line or two - that keeps the pictures level with
+     each other, and lets the arrow below be offset by a known amount. */
+  min-height: var(--ob-cap);
+}
+.ob-arrow {
+  flex: none;
+  color: var(--teal);
+  /* Level with the middle of the PICTURES. Centring in the figure would drop
+     the arrow by half the caption block; lift it back by exactly that.
+     (A percentage margin would resolve against the width, not the height.) */
+  align-self: center;
+  transform: translateY(calc((var(--ob-cap) + var(--ob-cap-gap)) / -2));
+}
+
+/* ---- Scene 1: pressure, the release flash, the colour returning ---- */
+.ob-scene-press,
+.ob-scene-mark {
+  height: auto;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 14px 12px;
+}
+
+/* ---- Scene 2: the same release, plus the button that answers it ---- */
+.ob-scene-mark { align-items: flex-start; }
+.ob-mark-side {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  /* Level with the pictures it answers, by the same offset as the arrows. */
+  align-self: center;
+  transform: translateY(calc((var(--ob-cap) + var(--ob-cap-gap)) / -2));
+}
+.ob-mini-mark {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--pulse); color: #fff;
+  font-family: 'Space Grotesk', sans-serif; font-size: 12.5px; font-weight: 700;
+  border-radius: 9px; padding: 8px 15px;
+  white-space: nowrap;
+  animation: obMarkPress 3.2s ease-in-out infinite;
+}
+.ob-ripple {
+  position: absolute; inset: -4px;
+  border-radius: 13px;
+  border: 2px solid var(--pulse);
+  opacity: 0;
+  animation: obRipple 3.2s ease-in-out infinite;
+}
+.ob-mini-result {
+  font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+  white-space: nowrap;
+  opacity: 0;
+  animation: obResult 3.2s ease-in-out infinite;
+}
+@keyframes obMarkPress {
+  0%, 18% { transform: scale(1); }
+  24% { transform: scale(.93); }
+  30%, 100% { transform: scale(1); }
+}
+@keyframes obRipple {
+  0%, 22% { opacity: 0; transform: scale(1); }
+  24% { opacity: .6; transform: scale(1); }
+  40% { opacity: 0; transform: scale(1.35); }
+  100% { opacity: 0; }
+}
+@keyframes obResult {
+  0%, 26% { opacity: 0; transform: translateY(4px); }
+  36%, 74% { opacity: 1; transform: translateY(0); }
+  86%, 100% { opacity: 0; }
+}
+
+/* ---- Scene 3: a run of clips arriving one after another ---- */
+.ob-scene-pick { flex-direction: column; gap: 12px; height: auto; padding: 16px 14px; }
+.ob-set-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 20px; padding: 7px 15px;
+  font-family: var(--mono); font-size: 11.5px; color: var(--ink-2);
+}
+.ob-set-pill .ic { color: var(--teal); }
+/* flex-wrap so this stays correct whatever SET_SIZE is - at 20 clips these
+   would otherwise overflow a narrow onboarding card in one unbroken row. */
+.ob-set-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; max-width: 220px; margin: 0 auto; }
+.ob-set-dots span {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--line);
+  animation: obSetFill 3.6s ease-in-out infinite;
+}
+@keyframes obSetFill {
+  0%, 8%   { background: var(--line);  transform: scale(1); }
+  18%      { background: var(--teal);  transform: scale(1.35); }
+  30%, 78% { background: var(--teal);  transform: scale(1); }
+  92%, 100%{ background: var(--line);  transform: scale(1); }
+}
+/* The queue, drawn as a strip of film: the clips themselves, waiting. */
+.ob-strip {
+  display: flex; align-items: center; gap: 6px;
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.ob-strip img {
+  flex: 1 1 0;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 5px;
+  display: block;
+  background: var(--ob-tile);
+}
+.ob-strip-more {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 15px;
+  color: var(--muted);
+  padding: 0 3px;
+}
+
+@media (max-width: 520px) {
+  .onboard-card { padding: 20px 18px; }
+  .ob-body { font-size: 13px; }
+  .ob-scene-press, .ob-scene-mark { padding: 12px 10px 10px; gap: 5px; }
+  .ob-scene { --ob-cap: 23px; --ob-cap-gap: 6px; }
+  .ob-shot figcaption { font-size: 8.5px; letter-spacing: .3px; }
+  .ob-mini-mark { font-size: 11.5px; padding: 7px 11px; }
+  .ob-mini-result { font-size: 10.5px; }
+}
+/* Below this the three photos plus a button will not fit in a row, so the
+   answering half of scene 2 drops under the pictures rather than shrinking
+   them past the point where the nail bed is readable. */
+@media (max-width: 400px) {
+  .ob-scene-mark { flex-wrap: wrap; justify-content: center; }
+  .ob-mark-side {
+    flex-direction: row;
+    justify-content: center;
+    width: 100%;
+    /* On its own row now, so the lift that aligned it with the pictures
+       would only push it into their captions. */
+    align-self: auto;
+    transform: none;
+    padding-top: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onboard-card,
+  .onboard-card .ob-illo-wrap, .onboard-card .ob-title,
+  .onboard-card .ob-body, .onboard-card .ob-dots, .onboard-card .ob-nav,
+  .ob-mini-mark, .ob-ripple, .ob-mini-result, .ob-set-dots span {
+    animation: none !important;
+  }
+  .ob-mini-result { opacity: 1; transform: none; }
+  .ob-set-dots span { background: var(--teal); }
+}
+
+
+
+/* ---- The walkthrough: a full-screen recording with controls on it ----
+   The recording IS the screen - no card, no dialog. .ob-stage is cut to the
+   video's exact 16:9 and sized to whichever of width/height runs out first,
+   so the picture is as large as the device allows AND every overlay
+   percentage lands on the same spot of the footage at any size. */
+.ob-full {
+  position: fixed; inset: 0; z-index: 90;
+  background: #000;
+  display: flex; align-items: center; justify-content: center;
+  /* Stops a swipe at the edge of the demo from rubber-banding the page behind
+     it (iOS) or triggering pull-to-refresh (Android) mid-walkthrough. */
+  overscroll-behavior: contain;
+}
+/* The recording is 1920x936 once its letterbox band is cropped off, so the
+   stage is cut to that exact ratio (2.0513:1) and grows to whichever of the
+   viewport's width or height runs out first. No bars of our own, and every
+   overlay percentage lands on the same spot of the footage at any size. */
+.ob-stage {
+  --ob-ar: 2.0513;
+  position: relative;
+  width: min(100vw, calc(100vh * var(--ob-ar)));
+  height: min(100vh, calc(100vw / var(--ob-ar)));
+  /* iPhone Safari cannot put a <div> into fullscreen (only a <video> element),
+     so on iOS this overlay stays inside the normal page with the toolbars
+     showing. 100vh there is the LARGE viewport - taller than what is actually
+     on screen - which pushed the bottom of the frame, Next button and all,
+     under the Safari toolbar. dvh/dvw track the visible viewport instead. The
+     vh/vw pair above stays as the fallback for browsers without dvh. */
+  width: min(100dvw, calc(100dvh * var(--ob-ar)));
+  height: min(100dvh, calc(100dvw / var(--ob-ar)));
+  background: #000;
+  overflow: hidden;
+}
+.ob-video { display: block; width: 100%; height: 100%; object-fit: fill; }
+
+/* Nothing plays until it's buffered; this sits over the frame until then. */
+.ob-loading {
+  position: absolute; inset: 0; display: none;
+  align-items: center; justify-content: center; gap: 10px;
+  color: #cfe; font-family: var(--mono); font-size: 13px; letter-spacing: .4px;
+  background: #000;
+}
+.ob-stage.loading .ob-loading { display: flex; }
+.ob-stage.loading .ob-overlay { display: none; }
+.ob-overlay { position: absolute; inset: 0; pointer-events: none; }
+.ob-overlay > * { pointer-events: auto; }
+
+/* Step counter and Skip ride in the recording's own letterbox band, clear
+   of the picture. */
+.ob-step {
+  position: absolute; top: 2.5%; left: 2%;
+  font-family: var(--mono); font-size: clamp(9px, 1.15vw, 12px);
+  letter-spacing: .5px; color: #dff;
+  background: rgba(0,0,0,.5); padding: .35em .8em; border-radius: 20px;
+}
+.ob-overlay .ob-skip {
+  position: absolute; top: 2.5%; right: 2%;
+  background: rgba(0,0,0,.5); border: none; cursor: pointer;
+  color: #dff; font-family: 'Inter', sans-serif;
+  font-size: clamp(9px, 1.15vw, 12px);
+  padding: .35em .9em; border-radius: 20px;
+  transition: background .15s, color .15s;
+}
+.ob-overlay .ob-skip:hover { background: rgba(0,0,0,.8); color: #fff; }
+
+/* Back + Next, parked INSIDE the green caption box that's on screen, in the
+   clear strip under its last line (position set per stop from STOP_BTN in
+   index.html). Kept compact on purpose: the tightest of those strips is
+   only ~4.7% of the frame's height, so the button has to fit in it. */
+.ob-actions { position: absolute; display: flex; gap: .45em; align-items: center; }
+.ob-btn {
+  display: inline-flex; align-items: center; gap: .3em;
+  font-family: 'Inter', sans-serif; font-weight: 700;
+  font-size: clamp(10px, 1.25vw, 14px);
+  line-height: 1.1;
+  padding: .45em .9em; border-radius: 999px;
+  border: none; cursor: pointer;
+  box-shadow: 0 3px 12px rgba(0,0,0,.45);
+  transition: transform .12s, background .15s, opacity .15s;
+}
+.ob-btn.ob-primary { background: var(--go); color: #06231a; }
+.ob-btn.ob-primary:hover { background: var(--go-2); transform: translateY(-1px); }
+/* Blinks while the demo is parked waiting to be told to carry on, so the
+   button is impossible to miss; stops the moment it's pressed and the next
+   segment starts playing. */
+.ob-btn.ob-primary.waiting { animation: obWaitBlink 1.15s ease-in-out infinite; }
+@keyframes obWaitBlink {
+  0%, 100% { box-shadow: 0 3px 12px rgba(0,0,0,.45), 0 0 0 0 rgba(255,255,255,.75); filter: brightness(1); }
+  50%      { box-shadow: 0 3px 12px rgba(0,0,0,.45), 0 0 0 .55em rgba(255,255,255,0); filter: brightness(1.22); }
+}
+.ob-btn.back {
+  background: rgba(255,255,255,.16); color: #fff;
+  padding: .45em .65em;
+  -webkit-backdrop-filter: blur(3px);   /* Safari, iOS included, needs the prefix */
+  backdrop-filter: blur(3px);
+}
+.ob-btn.back:hover:not(:disabled) { background: rgba(255,255,255,.3); }
+.ob-btn.back:disabled { opacity: .3; cursor: default; }
+
+/* "Turn your phone" card - shown for two seconds at the start on a portrait
+   phone, then the demo plays regardless (rotated into landscape below). */
+.rotate-prompt { display: none; }
+.ob-full.rotate-intro .rotate-prompt {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  position: absolute; inset: 0; z-index: 5;
+  background: #04121a; text-align: center; padding: 24px;
+}
+.ob-full.rotate-intro .ob-stage { visibility: hidden; }
+.rotate-prompt .ic { color: var(--teal); animation: rotateHint 1.4s ease-in-out infinite; }
+.rotate-prompt p { margin: 0; font-size: 17px; font-weight: 700; color: #eafff5; }
+.rotate-prompt .rotate-sub { font-size: 13px; color: #9fc; font-family: var(--mono); letter-spacing: .3px; }
+@keyframes rotateHint { 0%, 55% { transform: rotate(0deg); } 80%, 100% { transform: rotate(90deg); } }
+
+/* A video that failed to load (most likely: not added to assets/ yet)
+   degrades to a labelled empty frame, the same way about-photo does. */
+.ob-stage.missing .ob-video { display: none; }
+.ob-stage.missing::before {
+  content: "Demo video not added yet";
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--muted);
+  font-family: var(--mono); font-size: 12px; letter-spacing: .4px;
+}
+
+/* Force landscape on a phone held upright: rotate the whole overlay 90° and
+   size it to the swapped viewport, so the picture fills the screen sideways
+   even without an OS orientation lock. The person turns the phone and it is
+   already upright and full. Overlay percentages still land correctly because
+   the stage keeps its 16:9-ish ratio inside the rotated box. The rotate-intro
+   card is NOT rotated (it reads upright while the phone is still portrait). */
+@media (max-width: 640px) and (orientation: portrait) {
+  .ob-full:not(.rotate-intro) {
+    inset: auto;
+    top: 0; left: 100%;
+    width: 100vh; height: 100vw;
+    width: 100dvh; height: 100dvw;       /* visible viewport, see .ob-stage */
+    transform-origin: 0 0;
+    transform: rotate(90deg);
+  }
+  .ob-full:not(.rotate-intro) .ob-stage {
+    width: min(100vh, calc(100vw * var(--ob-ar)));
+    height: min(100vw, calc(100vh / var(--ob-ar)));
+    width: min(100dvh, calc(100dvw * var(--ob-ar)));
+    height: min(100dvw, calc(100dvh / var(--ob-ar)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rotate-prompt .ic { animation: none; }
+  .ob-btn { transition: none; }
+  /* No blinking, but keep a static ring so it's still the obvious next move. */
+  .ob-btn.ob-primary.waiting {
+    animation: none;
+    box-shadow: 0 3px 12px rgba(0,0,0,.45), 0 0 0 3px rgba(255,255,255,.8);
+  }
+}
+
+/* ---------- Icons ----------
+   Inline SVG that inherits currentColor, so one icon works in both themes.
+   vertical-align keeps it optically centred next to text without flexbox. */
+.ic { display: inline-block; vertical-align: -0.18em; flex: none; }
+.icon-btn .ic, .hdr button .ic { vertical-align: -0.2em; }
+.icon-btn.square { display: inline-flex; align-items: center; justify-content: center; }
+.btn .ic, .mark-btn .ic { vertical-align: -0.16em; }
+.mark-btn .ic { margin-right: 2px; }
+.tile .thumb .ic { color: var(--teal); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: none;
+  border-radius: 11px;
+  padding: 12px 18px;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  background: var(--teal);
+  color: #fff;
+  transition: background .15s,
+              transform .12s cubic-bezier(.22,.8,.3,1),
+              box-shadow .15s;
+}
+/* Lift on hover, press in on tap. The press is what makes a button feel
+   like it was actually pressed on a phone, where there is no hover at all
+   to confirm the finger landed on it. */
+.btn:hover { background: var(--teal-2); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.btn:active { transform: translateY(1px) scale(.985); box-shadow: none; }
+.btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.btn:disabled:hover { transform: none; box-shadow: none; }
+/* A trailing chevron leads the eye on: only nudged when the icon really is
+   trailing, never when it is the button's only content. */
+.btn .ic { transition: transform .15s ease; }
+.btn:hover .ic:last-child:not(:first-child) { transform: translateX(2px); }
+.btn.ghost { background: transparent; color: var(--teal); border: 1px solid var(--teal); }
+.btn.ghost:hover { background: var(--teal-soft); }
+.btn.neutral { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
+.btn.neutral:hover { background: var(--bg); }
+.btn.nextvid {
+  background: var(--go); color: #fff;
+  font-size: 16px; padding: 15px 18px; border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(22,163,74,.28);
+}
+.btn.nextvid:hover { background: var(--go-2); }
+.btn.small { padding: 8px 13px; font-size: 13px; border-radius: 9px; }
+.btn.block { width: 100%; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keep the colour change - that is the state, not decoration - but drop
+     every movement. */
+  .btn, .btn .ic { transition: background .15s; }
+  .btn:hover, .btn:active { transform: none; box-shadow: none; }
+  .btn:hover .ic:last-child:not(:first-child) { transform: none; }
+}
+
+.muted { color: var(--muted); font-size: 13.5px; }
+.err { color: var(--pulse); font-size: 13px; margin-top: 10px; }
+.ok  { color: var(--teal);  font-size: 13px; margin-top: 10px; }
+
+/* ---------- Collection / video cards ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: var(--shadow);
+  transition: border-color .15s, transform .12s, box-shadow .15s;
+}
+.tile:hover { border-color: var(--teal); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.tile .thumb {
+  width: 44px; height: 44px; border-radius: 11px;
+  background: var(--teal-soft); color: var(--teal);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+}
+.tile .t { font-weight: 700; font-size: 15.5px; font-family: 'Space Grotesk', sans-serif; }
+.tile .m { font-size: 12px; color: var(--muted); font-family: var(--mono); margin-top: 3px; }
+.tile .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+.vid-row {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: border-color .15s, transform .12s;
+}
+.vid-row:hover { border-color: var(--teal); transform: translateY(-1px); }
+.vid-row .num {
+  width: 40px; height: 40px; border-radius: 10px; flex: none;
+  background: var(--surface-2); border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-weight: 700; font-size: 14px; color: var(--ink-2);
+}
+.vid-row .info { flex: 1; min-width: 0; }
+.vid-row .t { font-weight: 600; font-size: 15px; }
+.vid-row .m { font-size: 12px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+
+.badge {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: var(--teal-soft);
+  color: var(--teal);
+  font-weight: 700;
+  white-space: nowrap;
+  letter-spacing: .3px;
+}
+.badge.done { background: var(--teal); color: #fff; }
+.badge.todo { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+
+.crumb { font-size: 13px; color: var(--muted); margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 4px; }
+.crumb a { color: var(--teal); text-decoration: none; cursor: pointer; }
+.crumb a:hover { text-decoration: underline; }
+
+.progress-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 12px; color: var(--muted);
+  background: var(--surface-2); border: 1px solid var(--line);
+  padding: 5px 11px; border-radius: 20px;
+}
+
+/* ---------- Player ---------- */
+video {
+  width: 100%;
+  border-radius: var(--radius);
+  background: #000;
+  display: block;
+}
+
+/* The player title row carries a "Menu" back button so there is always a way
+   out of a clip - on phones the header and breadcrumb are hidden here, and
+   without this the only exit was the browser's Back button (which leaves the
+   site entirely). It returns to the current collection's video list; from
+   there the "Collections" breadcrumb reaches the full menu. */
+/* ---- The run: progress counter + the screens between clips ----
+   Participants no longer choose anything, so the counter IS the navigation:
+   it is the only signal of where they are and how much is left. */
+.run-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.run-head-right { display: inline-flex; align-items: center; gap: 10px; }
+/* Quick, always-visible "watch how it works" entry - a quiet neutral pill so
+   it never competes with the primary Save & Next, but it sits up top where a
+   first-timer looks the moment they're unsure. */
+.howto-top { flex: none; padding: 7px 12px; font-size: 13px; }
+.howto-top:hover { color: var(--teal); border-color: var(--teal); background: var(--teal-soft); }
+.run-bar {
+  height: 4px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+  margin: -6px 0 14px;
+}
+.run-bar span {
+  display: block; height: 100%;
+  background: var(--teal);
+  border-radius: 3px;
+  transition: width .35s cubic-bezier(.22,.8,.3,1);
+}
+body[data-view="player"] .run-bar { flex: none; }
+
+.centred-card {
+  max-width: 460px;
+  margin: clamp(12px, 6vh, 60px) auto;
+  text-align: center;
+}
+.centred-card h2 { margin-bottom: 8px; }
+.centred-card .btn { margin-top: 10px; }
+.run-done .muted { line-height: 1.6; }
+.run-done .small-note { font-size: 12.5px; margin-top: 6px; }
+.run-tick {
+  width: 54px; height: 54px; border-radius: 50%;
+  margin: 0 auto 14px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--teal-soft); color: var(--teal);
+  animation: riseIn .45s cubic-bezier(.22,.8,.3,1) both;
+}
+
+/* ---- Finishing a set: a short, rewarding beat ----
+   The tick pops in, its check draws itself, one ring expands out of it, and
+   the words follow in sequence. The whole thing is under a second on purpose:
+   it should read as an acknowledgement of work done, not a cutscene someone
+   has to sit through twenty times an evening. */
+@keyframes tickPop {
+  0%   { opacity: 0; transform: scale(.4); }
+  60%  { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes tickDraw { to { stroke-dashoffset: 0; } }
+@keyframes tickRing {
+  0%   { opacity: .5; transform: scale(.8); }
+  100% { opacity: 0;  transform: scale(2); }
+}
+
+.run-done .run-tick, .fb-done .run-tick {
+  position: relative;
+  animation: tickPop .5s cubic-bezier(.22,1.3,.36,1) both;
+}
+/* A pseudo-element so the ring can expand past the circle without nudging
+   anything around it. */
+.run-done .run-tick::after, .fb-done .run-tick::after {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--teal);
+  animation: tickRing .9s cubic-bezier(.22,.8,.3,1) .22s both;
+}
+/* 26 is comfortably longer than the check path (~23 units in a 24x24 box),
+   so it starts fully hidden and ends fully drawn. */
+.run-done .run-tick .ic path, .fb-done .run-tick .ic path {
+  stroke-dasharray: 26;
+  stroke-dashoffset: 26;
+  animation: tickDraw .42s cubic-bezier(.65,0,.35,1) .26s both;
+}
+.run-done h2          { animation: riseIn .5s cubic-bezier(.22,.8,.3,1) .14s both; }
+.run-done .muted      { animation: riseIn .5s cubic-bezier(.22,.8,.3,1) .22s both; }
+.run-done .small-note { animation: riseIn .5s cubic-bezier(.22,.8,.3,1) .28s both; }
+.run-done .btn        { animation: riseIn .5s cubic-bezier(.22,.8,.3,1) .34s both; }
+.run-done .btn + .btn { animation-delay: .4s; }
+.fb-done p            { animation: riseIn .5s cubic-bezier(.22,.8,.3,1) .18s both; }
+.fb-done .btn         { animation: riseIn .5s cubic-bezier(.22,.8,.3,1) .3s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .run-done .run-tick, .fb-done .run-tick,
+  .run-done h2, .run-done .muted, .run-done .small-note, .run-done .btn,
+  .fb-done p, .fb-done .btn { animation: none !important; }
+  .run-done .run-tick::after, .fb-done .run-tick::after { display: none; }
+  .run-done .run-tick .ic path, .fb-done .run-tick .ic path {
+    stroke-dashoffset: 0; animation: none !important;
+  }
+}
+
+/* The buffering pill, reused as a standalone "preparing…" state. */
+/* The standalone "preparing your clips…" card. A skeleton shaped like the
+   video that is coming makes the wait read as the page assembling itself,
+   rather than a spinner hanging over an empty box. flex-wrap (rather than a
+   column) keeps the spinner and its label side by side on the line below. */
+.vid-loading.static {
+  position: relative;
+  flex-wrap: wrap;
+  align-content: center;
+  background: transparent;
+  color: var(--muted);
+  padding: 4px 0 20px;
+}
+.vid-loading.static::before {
+  content: "";
+  flex: 0 0 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 6px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(100deg,
+    var(--surface-2) 30%, var(--line) 48%, var(--surface-2) 66%);
+  background-size: 220% 100%;
+  animation: skeletonShimmer 1.5s ease-in-out infinite;
+}
+@keyframes skeletonShimmer {
+  from { background-position: 130% 0; }
+  to   { background-position: -30% 0; }
+}
+
+.player-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.player-title h2 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.player-back { flex: none; padding: 9px 14px; font-size: 13.5px; }
+
+.player-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 420px);
+  gap: 20px;
+  align-items: stretch;
+}
+.video-panel, .control-panel { min-width: 0; display: flex; flex-direction: column; }
+.video-panel { gap: 10px; }
+.control-panel { gap: 10px; }
+/* Rail may scroll on very short screens, but never shows a scrollbar. */
+.control-panel { scrollbar-width: none; }
+.control-panel::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+/* ---- Desktop: the player fills the viewport height. The video is sized to
+       its OWN aspect ratio (no wasted black bars), and the freed width goes to
+       a roomy control rail. Nothing scrolls. ---- */
+@media (min-width: 861px) {
+  body[data-view="player"] { height: 100dvh; overflow: hidden; }
+  body[data-view="player"] .wrap {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    max-width: none;
+    padding: clamp(12px, 2.2vh, 20px) clamp(16px, 3vw, 32px);
+  }
+  body[data-view="player"] .crumb { margin-bottom: 8px; }
+  body[data-view="player"] .page-head { margin-bottom: 12px; }
+  body[data-view="player"] .crumb,
+  body[data-view="player"] .page-head { flex: none; }
+
+  body[data-view="player"] .player-layout {
+    display: flex;
+    justify-content: center;
+    gap: 22px;
+    flex: 1;
+    min-height: 0;
+  }
+  /* The video column takes the width left over after the rail and no more.
+     It previously sized the stage from its HEIGHT (height x aspect-ratio) with
+     nothing capping the result, so on a short-but-wide window the computed
+     width overran the rail and the video sat on top of the controls. The stage
+     now fills its column and the video keeps its own shape inside via
+     object-fit; both backgrounds are transparent, so the area either side of a
+     clip blends into the page instead of showing as black bars. */
+  body[data-view="player"] .video-panel {
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: stretch;
+    overflow: hidden;
+  }
+  body[data-view="player"] .vid-stage {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    max-width: 100%;
+    background: transparent;
+  }
+  body[data-view="player"] .vid-stage video {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    background: transparent;
+  }
+  body[data-view="player"] .scrub-row { flex: none; }
+  /* Roomy control rail with the freed-up width. */
+  body[data-view="player"] .control-panel {
+    flex: 0 0 clamp(320px, 32vw, 480px);
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+  }
+  body[data-view="player"] .control-panel .nav-row { margin-top: auto; }
+}
+
+/* ---- Tablet & phone: single column, with the core actions (Mark, frame
+       steps, Save & Next) sitting right under a size-capped video so the flow
+       stays on one screen. ---- */
+@media (max-width: 860px) {
+  .player-layout { grid-template-columns: 1fr; }
+
+  /* The player becomes a full-height flex column that never scrolls. The VIDEO
+     is the flexible element: it takes whatever height is left after the
+     controls, so the whole play → mark → next flow fits on ANY phone -
+     small or large, portrait or landscape - with no per-device tuning. */
+  /* Cap the flex column at the viewport; .wrap is flex:1 inside body, so
+     without this the body simply grows to fit its content. */
+  body[data-view="player"] { height: 100dvh; overflow: hidden; }
+  body[data-view="player"] .wrap {
+    height: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-top: 10px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  body[data-view="player"] .player-layout {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  body[data-view="player"] .video-panel {
+    flex: 1 1 auto;
+    min-height: 20dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+  }
+  /* The stage fills the leftover space; the video keeps its own shape inside it.
+     Both backgrounds are transparent so the area around a clip whose aspect
+     ratio differs blends into the page instead of showing black bars. */
+  body[data-view="player"] .vid-stage {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    background: transparent;
+  }
+  body[data-view="player"] .vid-stage video {
+    width: 100%; height: 100%;
+    max-height: none;
+    object-fit: contain;
+    background: transparent;
+  }
+  /* Controls keep their natural height; if a marked result makes them taller
+     than the space left, they scroll internally instead of pushing the video
+     or the Save button off-screen. */
+  body[data-view="player"] .control-panel {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 9px;
+  }
+
+  /* Reclaim vertical space: the sticky header and breadcrumb go away inside
+     the player ("‹ Back" in the nav row is the way out). */
+  body[data-view="player"] .hdr { display: none; }
+  body[data-view="player"] .crumb { display: none; }
+  body[data-view="player"] .page-head { margin-bottom: 8px; gap: 8px; }
+  body[data-view="player"] .page-head h2 { font-size: 17px; }
+  body[data-view="player"] .control-panel .nav-row { margin-top: 0; }
+  /* The round play button on the scrub bar covers playback here. */
+  .transport .tbtn.play { display: none; }
+}
+
+.readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--header-bg);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  flex-wrap: wrap;
+}
+.clock { font-family: var(--mono); display: flex; flex-direction: column; }
+.clock .val { font-size: clamp(24px, 5vw, 32px); font-weight: 700; color: var(--header-fg); letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+.clock .lbl { font-size: 10px; font-weight: 500; letter-spacing: 1.6px; color: rgba(255,255,255,.5); text-transform: uppercase; margin-bottom: 3px; }
+.clock .frame { font-size: 11.5px; color: rgba(255,255,255,.55); margin-top: 3px; }
+
+.mark-btn {
+  background: var(--pulse);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 16px 22px;
+  font-size: 15.5px;
+  font-weight: 700;
+  font-family: 'Space Grotesk', sans-serif;
+  cursor: pointer;
+  transition: background .15s, transform .05s;
+  flex: 1;
+  min-width: 150px;
+}
+.mark-btn:hover { background: var(--pulse-2); }
+.mark-btn:active { transform: translateY(1px); }
+.mark-btn:disabled { opacity: .4; cursor: not-allowed; }
+.transport .tbtn:disabled { opacity: .4; cursor: not-allowed; }
+
+.marked {
+  background: var(--pulse-soft);
+  border: 1px solid var(--pulse);
+  border-radius: var(--radius);
+  padding: 12px 15px;
+  margin-top: 2px;
+}
+.marked .headline { font-size: 14px; margin-bottom: 4px; }
+.marked .mt { font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--pulse); }
+.marked .meta { font-size: 12.5px; color: var(--muted); font-family: var(--mono); }
+.marked .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.marked .tip { font-size: 12px; color: var(--muted); margin-top: 12px; line-height: 1.5; }
+.marked .tip b { color: var(--go-2); }
+
+/* Sits below Restart/Skip - a quiet, one-click "this clip is broken" report,
+   deliberately understated so it never competes with Save & Next. */
+.flag-row .flag-btn {
+  width: 100%;
+  justify-content: center;
+  color: var(--muted);
+  border-color: var(--line);
+}
+.flag-row .flag-btn:hover:not(:disabled) { color: var(--pulse); border-color: var(--pulse); background: var(--pulse-soft); }
+.flag-row .flag-btn:disabled { opacity: .65; cursor: default; color: var(--go); border-color: var(--go); background: transparent; }
+
+.nav-row { display: flex; gap: 10px; }
+.nav-row .btn { flex: 1; }
+
+/* ---- Video stage + buffering overlay ---- */
+.vid-stage { position: relative; min-height: 0; display: flex; }
+.vid-stage video { width: 100%; }
+.vid-loading {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: rgba(0,0,0,.72);
+  color: #fff; font-family: var(--mono); font-size: 13px;
+  border-radius: var(--radius);
+  z-index: 2;
+  overflow: hidden;              /* keeps the sweep bar inside the rounded box */
+  animation: modalFade .25s ease both;
+}
+.vid-loading .spin, .ob-loading .spin {
+  width: 15px; height: 15px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.3); border-top-color: #fff;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* An indeterminate sweep along the bottom edge. On a slow connection a
+   spinner on its own starts to read as "stuck"; something travelling across
+   the frame reads as "still working", which is the honest message - we have
+   no real percentage to show, because the clip is fetched in one piece. */
+@keyframes loadSweep {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(500%); }
+}
+.vid-loading::after {
+  content: "";
+  position: absolute; left: 0; bottom: 0;
+  width: 20%; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--teal), transparent);
+  animation: loadSweep 1.3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vid-loading, .vid-loading::after,
+  .vid-loading.static::before { animation: none !important; }
+  .vid-loading::after { opacity: .6; }
+}
+
+/* ---- Per-viewer watermark ----
+   Sits in the corners only: the centre of the frame carries the clinical
+   signal being judged and must never be tinted or covered. pointer-events
+   none so it can't block the tap-to-play. */
+/* Pinned by JS to the RENDERED picture (see fitWatermark) rather than the
+   whole stage, so it sits on the footage and survives a crop of just the
+   video. Styled like a burned-in camera caption: dark type with a faint light
+   halo, which stays readable over both the pale nail bed and the dark
+   surround without the bright-white look of an interface label. */
+.wmark {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+}
+.wmark .wm {
+  position: absolute;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .3px;
+  white-space: nowrap;
+  color: rgba(0,0,0,.5);
+  text-shadow:
+     0 1px 0 rgba(255,255,255,.28),
+     0 0 3px rgba(255,255,255,.22);
+  user-select: none;
+  mix-blend-mode: multiply;
+  /* A long collection name or clip title must truncate, never overflow
+     into the tag sharing its row - max-width is a % of the video rect
+     itself (.wmark is sized to it by fitWatermark()), so the two tags on
+     one row can never meet even at the narrowest video width. */
+  max-width: 46%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wmark .wm.tl { top: 7px; left: 9px; }
+.wmark .wm.br { bottom: 7px; right: 9px; }
+.wmark .wm.tr { top: 7px; right: 9px; }
+.wmark .wm.bl { bottom: 7px; left: 9px; }
+@media (max-width: 520px) {
+  .wmark .wm { font-size: 8.5px; }
+  .wmark .wm.tl { top: 5px; left: 6px; }
+  .wmark .wm.br { bottom: 5px; right: 6px; }
+  .wmark .wm.tr { top: 5px; right: 6px; }
+  .wmark .wm.bl { bottom: 5px; left: 6px; }
+}
+
+/* ---- Scrub bar (inline play button + release marker) ---- */
+.scrub-row { display: flex; align-items: center; gap: 10px; }
+.scrub-wrap { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
+
+/* Small round play/pause at the left of the bar. */
+.mini-play {
+  flex: none;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: var(--teal);
+  color: #fff;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background .15s, transform .05s;
+}
+.mini-play:hover { background: var(--teal-2); }
+.mini-play:active { transform: scale(.94); }
+
+/* Red dot on the bar marking the pressure release (CRT = 0). */
+.stamp-tick {
+  position: absolute;
+  top: 50%;
+  width: 11px; height: 11px;
+  border-radius: 50%;
+  background: var(--pulse);
+  border: 2px solid var(--surface);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+}
+.stamp-tick[hidden] { display: none; }
+.scrub {
+  width: 100%; height: 26px; margin: 0;
+  -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer;
+}
+.scrub::-webkit-slider-runnable-track { height: 6px; border-radius: 4px; background: var(--line); }
+.scrub::-moz-range-track { height: 6px; border-radius: 4px; background: var(--line); }
+.scrub::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 16px; height: 16px; border-radius: 50%; margin-top: -5px;
+  background: var(--teal); border: 2px solid var(--surface);
+}
+.scrub::-moz-range-thumb {
+  width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--surface);
+  background: var(--teal);
+}
+
+/* ---- Transport: play/pause + frame stepping ---- */
+.transport { display: flex; gap: 8px; align-items: stretch; }
+.transport .tbtn {
+  flex: 1;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--mono);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color .15s, background .15s, transform .05s;
+}
+.transport .tbtn:hover { border-color: var(--teal); background: var(--bg); }
+.transport .tbtn:active { transform: translateY(1px); }
+.transport .tbtn.play {
+  flex: 0 0 auto;
+  min-width: 64px;
+  background: var(--teal);
+  color: #fff;
+  border-color: var(--teal);
+  font-size: 17px;
+}
+.transport .tbtn.play:hover { background: var(--teal-2); }
+
+/* ---- Playback speed ---- */
+.speed-row { display: flex; align-items: center; gap: 8px; }
+.speed-lbl {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .5px;
+  text-transform: uppercase; color: var(--muted); margin-right: 2px;
+}
+.speed-btn {
+  flex: 1;
+  padding: 8px 6px;
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-family: var(--mono); font-size: 13px; font-weight: 600;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.speed-btn:hover { border-color: var(--teal); }
+.speed-btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+/* ---- Keyboard shortcut hints ---- */
+.shortcuts {
+  display: flex; flex-wrap: wrap; gap: 6px 12px;
+  margin-top: 6px;
+  font-size: 11.5px; color: var(--muted);
+}
+.shortcuts span { display: inline-flex; align-items: center; gap: 5px; }
+kbd {
+  font-family: var(--mono); font-size: 10.5px; line-height: 1;
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-bottom-width: 2px; border-radius: 6px;
+  padding: 3px 6px; color: var(--ink-2);
+  min-width: 15px; text-align: center;
+}
+.mark-btn kbd { background: rgba(255,255,255,.22); border-color: rgba(255,255,255,.3); color: #fff; margin-left: 4px; }
+
+/* Keep the transport on ONE row even on phones (◀ frame · play · frame ▶) so
+   the Mark + Save & Next stay above the fold. */
+@media (max-width: 520px) {
+  .transport .tbtn { padding: 12px 6px; font-size: 12px; }
+  .transport .tbtn.play { min-width: 54px; }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 520px) {
+  .vid-stage, .vid-stage video { max-height: 40dvh; }
+  /* Stack the clock above a FULL-WIDTH Mark button. Side by side, the button
+     was squeezed to ~120px and its label wrapped onto three lines. */
+  .readout {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  .clock .val { font-size: 30px; }
+  .clock .frame { font-size: 11px; }
+  .mark-btn { width: 100%; min-width: 0; padding: 15px 18px; white-space: nowrap; }
+  /* Slim speed row so it costs one short line, not a full button row. */
+  .speed-row { gap: 6px; }
+  .speed-lbl { font-size: 10px; }
+  .speed-btn { padding: 7px 4px; font-size: 12px; }
+  /* Compact result card - it appears under the controls after marking. */
+  .marked { padding: 10px 12px; }
+  .marked .mt { font-size: 19px; }
+  .marked .tip { display: none; }
+  .nav-row { gap: 8px; }
+  .vid-row .num { width: 34px; height: 34px; }
+  /* Slimmer header on the list screens; it is hidden inside the player. */
+  .hdr {
+    padding: 9px 12px; gap: 8px;
+    /* The shorthand above would otherwise throw away the safe-area padding
+       set on .hdr further up - and a phone this narrow is exactly the one
+       with a notch to clear. */
+    padding-top: max(9px, env(safe-area-inset-top));
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-left: max(12px, env(safe-area-inset-left));
+    /* One row, always. Letting the actions wrap onto a second row cost ~50px
+       of the screen before the participant has read a word. The full study
+       name is repeated in the hero immediately below, so clipping it here
+       loses nothing. */
+    flex-wrap: nowrap;
+  }
+  .hdr .brand { flex: 1; min-width: 0; }
+  .hdr .brand > div { min-width: 0; }
+  .hdr h1 {
+    font-size: 15px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .hdr .actions { flex: none; flex-wrap: nowrap; }
+  .hdr .sub { display: none; }
+  .hdr button { padding: 7px 10px; font-size: 12px; }
+}
+
+/* Touch devices: no keyboard and no hover - drop keyboard hints and give every
+   control a comfortable tap target. */
+@media (hover: none) {
+  .shortcuts { display: none; }
+  .mark-btn kbd { display: none; }
+  .btn, .mark-btn, .icon-btn, .transport .tbtn, .speed-btn { min-height: 46px; }
+  .mini-play { width: 46px; height: 46px; font-size: 16px; }
+}
+
+/* Auto-hiding header (JS toggles .hdr-hidden on scroll-down to free space). */
+.hdr { transition: transform .25s ease; will-change: transform; }
+.hdr.hdr-hidden { transform: translateY(-100%); }
+
+/* Phones: the run header stays on ONE line - Pause, "Clip 1 of 20", a
+   question-mark button for How it works, and a compact progress pill. On the
+   narrowest screens the pill goes: the title already says where you are. */
+@media (max-width: 600px) {
+  .run-head { flex-wrap: nowrap; gap: 8px; }
+  .player-title { gap: 8px; flex: 1 1 auto; }
+  .player-title h2 { font-size: 19px; }
+  .player-back { padding: 8px 11px; font-size: 13px; }
+  .run-head-right { gap: 6px; flex: none; }
+  .howto-top { padding: 8px; }
+  .howto-label { display: none; }
+  .progress-pill { padding: 4px 8px; font-size: 11px; white-space: nowrap; }
+}
+@media (max-width: 380px) {
+  .run-head .progress-pill { display: none; }
+}

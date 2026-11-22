@@ -2,237 +2,2675 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CRT Perception Study</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0E2A2F">
+<!-- GitHub Pages can't set custom HTTP headers, so without this a browser
+     that already has this page cached (typically a PC that visited before
+     - a phone visiting for the first time just gets the latest by default)
+     can keep serving that OLD copy indefinitely: old JS, missing whatever
+     shipped since. These meta tags are the only cache-busting lever a
+     static host like this leaves us. -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Capillary Refill Time (CRT) Visual Assessment Study</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --ink: #0E2A2F; --ink-2: #16383E; --paper: #F7F9F8; --line: #D7E0DE;
-    --teal: #1E7A6F; --teal-soft: #E3F0ED; --pulse: #D8352A; --pulse-soft: #FBE9E7;
-    --mut: #5C7370; --mono: 'JetBrains Mono', monospace;
-  }
-  * { box-sizing: border-box; margin: 0; }
-  body { font-family:'Inter',sans-serif; color:var(--ink); background:var(--paper); min-height:100vh; }
-  h1,h2,h3 { font-family:'Space Grotesk',sans-serif; }
-  .hdr { background:var(--ink); color:var(--paper); padding:16px 22px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-  .hdr .brand { display:flex; align-items:center; gap:10px; }
-  .hdr .dot { width:10px; height:10px; border-radius:50%; background:var(--pulse); box-shadow:0 0 0 4px rgba(216,53,42,.25); }
-  .hdr h1 { font-size:17px; font-weight:700; }
-  .hdr .sub { font-size:11.5px; opacity:.65; font-family:var(--mono); }
-  .hdr .who { font-size:12.5px; opacity:.85; display:flex; align-items:center; gap:10px; }
-  .hdr button { background:transparent; border:1px solid rgba(247,249,248,.35); color:var(--paper); border-radius:8px; padding:5px 11px; font-size:12px; cursor:pointer; font-family:'Inter',sans-serif; }
-  .hdr button:hover { background:rgba(247,249,248,.12); }
-  .wrap { padding:26px 22px; max-width:860px; margin:0 auto; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:22px; }
-  .field { margin-bottom:14px; }
-  .field label { display:block; font-size:12.5px; font-weight:600; margin-bottom:5px; color:var(--ink-2); }
-  .field input, .field select { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-size:14px; font-family:'Inter',sans-serif; background:var(--paper); color:var(--ink); }
-  .field input:focus, .field select:focus { outline:2px solid var(--teal); outline-offset:1px; border-color:var(--teal); }
-  .btn { display:inline-block; border:none; border-radius:9px; padding:11px 18px; font-size:14px; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif; background:var(--teal); color:#fff; transition:background .15s; }
-  .btn:hover { background:#166055; }
-  .btn.ghost { background:transparent; color:var(--teal); border:1px solid var(--teal); }
-  .btn.ghost:hover { background:var(--teal-soft); }
-  .btn.small { padding:6px 12px; font-size:12.5px; }
-  .muted { color:var(--mut); font-size:13px; }
-  .err { color:var(--pulse); font-size:12.5px; margin-top:8px; }
-  .ok { color:var(--teal); font-size:12.5px; margin-top:8px; }
-  .folder-item, .vid-item {
-    display:flex; align-items:center; justify-content:space-between; gap:12px;
-    background:#fff; border:1px solid var(--line); border-radius:11px; padding:16px 18px; margin-bottom:10px;
-    cursor:pointer; transition:border-color .15s;
-  }
-  .folder-item:hover, .vid-item:hover { border-color:var(--teal); }
-  .folder-item .t, .vid-item .t { font-weight:600; font-size:14.5px; }
-  .folder-item .m, .vid-item .m { font-size:12px; color:var(--mut); font-family:var(--mono); margin-top:2px; }
-  .badge { font-family:var(--mono); font-size:11px; padding:3px 8px; border-radius:20px; background:var(--teal-soft); color:var(--teal); font-weight:600; }
-  .badge.done { background:var(--pulse-soft); color:var(--pulse); }
-  video { width:100%; border-radius:11px; background:#000; display:block; }
-  .readout { display:flex; align-items:center; justify-content:space-between; gap:14px; background:var(--ink); border-radius:12px; padding:16px 20px; margin-top:14px; flex-wrap:wrap; }
-  .clock { font-family:var(--mono); font-size:34px; font-weight:700; color:var(--paper); letter-spacing:1px; font-variant-numeric:tabular-nums; }
-  .clock .lbl { display:block; font-size:10.5px; font-weight:400; letter-spacing:1.5px; color:rgba(247,249,248,.55); text-transform:uppercase; }
-  .mark-btn { background:var(--pulse); color:#fff; border:none; border-radius:10px; padding:14px 24px; font-size:15px; font-weight:700; font-family:'Space Grotesk',sans-serif; cursor:pointer; }
-  .mark-btn:hover { background:#b52a21; }
-  .marked { margin-top:14px; background:var(--pulse-soft); border:1px solid #F0C4C0; border-radius:11px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-  .marked .mt { font-family:var(--mono); font-size:22px; font-weight:700; color:var(--pulse); }
-  .crumb { font-size:12.5px; color:var(--mut); margin-bottom:10px; }
-  .crumb a { color:var(--teal); text-decoration:none; cursor:pointer; }
-  @media (max-width:520px) { .wrap { padding:18px 14px; } .clock { font-size:26px; } }
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- ?v= is bumped on every styles.css change. Without it a browser can pair
+     NEW html with a CACHED old stylesheet, which renders the page unstyled. -->
+<link rel="stylesheet" href="styles.css?v=42">
+<script>
+  // Dark is the DEFAULT for this study - clips are judged on subtle skin
+  // colour change, and a dark surround keeps the eye adapted and stops the
+  // page glare from shifting how the video reads. Light is available, but
+  // only when the viewer picks it. Applied before first paint (no flash).
+  (() => {
+    let t = null;
+    try { t = localStorage.getItem('crt-theme'); } catch {}
+    document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+  })();
+</script>
 </head>
 <body>
 <div class="hdr">
-  <div class="brand"><div class="dot"></div>
-    <div><h1>CRT Perception Study</h1><div class="sub">capillary refill · color-change timing</div></div>
+  <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false"
+          onclick="window.__act('drawer')">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="brand">
+    <div class="dot"></div>
+    <div>
+      <h1>Capillary Refill Time (CRT) Study</h1>
+      <div class="sub">visual assessment · colour-change timing</div>
+    </div>
   </div>
-  <div class="who" id="whoBox"></div>
+  <div class="actions" id="hdrActions"></div>
 </div>
+<div id="drawerRoot"></div>
+
 <div class="wrap" id="app"></div>
 
-<!--
-  =====================================================================
-  CONFIG: Edit COLLECTIONS below to add your folders and videos.
-  Each collection = one folder. Add video URLs as raw.githubusercontent.com links.
-  =====================================================================
--->
 <script>
-const COLLECTIONS = [
-  {
-    id: 'col1',
-    name: 'Collection 01',
-    videos: [
-      { id: 'v1', title: 'CRT Test 01', url: 'https://raw.githubusercontent.com/PansiluHarshan/CRT-Study-Video/main/CRTtest01.mp4' }
-    ]
-  }
-  // Add more collections here, e.g.:
-  // { id:'col2', name:'Collection 02', videos:[ {id:'v2', title:'CRT Test 02', url:'https://raw.githubusercontent.com/.../file.mp4'} ] }
-];
+/* =========================================================================
+   VIDEO LIBRARY
 
-// PASTE your Google Apps Script Web App URL here after setup (see instructions).
-const SHEET_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxhR0mT_Fh9_Ixi6sLWGnKFHDF7T4gFOql6YE-7Zk8261idkvMlbj_ra3vFB5yDR--dRA/exec';
+   Videos, collections, and their stamp metadata now come from Supabase
+   (see the SUPABASE BACKEND block below). To add clips: upload the .mp4 to
+   the Storage bucket and insert a matching row in the `videos` table - the
+   app picks them up on the next reload. Nothing to edit here.
+
+   fps defaults to 30 (used to turn the marked time into a frame number).
+   If some clips run at another frame rate, add an override in FPS_OVERRIDES
+   keyed by the video's storage_path.
+   ========================================================================= */
+const DEFAULT_FPS = 30;
+const FPS_OVERRIDES = {
+  // 'somefile.mp4': 60,
+};
+
+// Optional hand-listed videos (used as a fallback if folder listing is blocked,
+// e.g. when opening index.html directly via file://). Same shape as before:
+// { id, title, url, fps }
+const MANUAL_COLLECTIONS = [];
+
+// Populated at runtime from Supabase (falls back to MANUAL_COLLECTIONS).
+let COLLECTIONS = MANUAL_COLLECTIONS.map(c => ({ ...c }));
+
+const STORAGE_KEY = 'crt-study-annotations';
+const SESSION_KEY = 'crt-study-session';
+const THEME_KEY = 'crt-theme';
+const INTRO_KEY = 'crt-intro-seen';   // login intro animation plays once per browser
+const ONBOARD_KEY = 'crt-onboarding-seen';   // names that have finished the walkthrough
+const FLAG_KEY = 'crt-flagged-clips-v2';     // clips already reported broken THIS browser (v2: drops false auto-flags)
+const LAST_LOGIN_KEY = 'crt-last-login';     // name/role/age from the last sign-in on this device
+
+/* =========================================================================
+   SUPABASE BACKEND
+
+   Videos + their stamp metadata are read from the `videos` table.
+   The .mp4 files themselves are served from the public Storage bucket.
+   Annotations are written directly into the `annotations` table.
+   No Python helper and no local videos/ folder are needed anymore.
+   ========================================================================= */
+const SUPABASE_URL = 'https://nsmdjwgurzoyfkxatgzz.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_WSs9V5v6MUMCFtXJyF3opg_KkQGypYr';
+const STORAGE_BUCKET = 'vids';
+// Public URL prefix for objects in the bucket.
+const BUCKET_PUBLIC_URL = `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/`;
+// REST endpoints.
+const REST_URL = `${SUPABASE_URL}/rest/v1`;
+const SUPA_HEADERS = {
+  'apikey': SUPABASE_ANON_KEY,
+  'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+  'Content-Type': 'application/json'
+};
 </script>
 
 <script>
 (() => {
   const app = document.getElementById('app');
-  const whoBox = document.getElementById('whoBox');
-  let state = { view:'login', user:null, col:null, vid:null, marked:null, msg:'', err:'' };
+  const hdrActions = document.getElementById('hdrActions');
+  let state = {
+    view: 'login', user: null, marked: null, saving: false, msg: '', err: '', speed: 1,
+    obPhase: 'cards',       // walkthrough phase: 'cards' (3 pages) then 'video'
+    cardPage: 0,            // which of the 3 intro cards is showing
+    onboardPage: 0,         // which of the demo video's stops the walkthrough is on
+    obAtStop: false,        // true once the video has paused ON that stop's caption
+    obBroken: false,        // the demo can't play at all - fall back to a plain stepper
+    obImmersiveTried: false,// fullscreen / orientation-lock attempted once per walkthrough open
+    onboardReplay: false,   // true when the walkthrough was re-opened from the player ("How it works")
+    autoSkipStreak: 0,   // clips auto-skipped in a row (a run of these = an outage, not bad files)
+    everPlayedAClip: false, // has ANY clip loaded this session - guards against "All done" when nothing ever played
+    drawerOpen: false,   // the ☰ side menu
+    aboutReturn: null,   // the view to come back to when leaving the About page
+    // Feedback form (About page)
+    fbText: '', fbEmail: '', fbSending: false, fbSent: false, fbGaveEmail: false, fbErr: '',
+    // Clips flagged as broken this browser (localStorage, so a re-flag on
+    // reload doesn't send a second report for the same clip).
+    flaggedClips: new Set(loadFlaggedClips()),
+    // The sign-in form's own fields, held in state (not just the DOM) so a
+    // re-render - a failed validation, or the returning-participant lookup
+    // landing - never wipes what someone already typed.
+    formName: '', formStatus: '', formAge: '',
+    returning: null,     // returning-participant lookup result, while the name field is being checked
+    // "Continue as X" popup dismissed for this login screen - reset on
+    // every logout so it offers again next time.
+    rememberedDismissed: false,
+    libraryError: '',    // why the clip library is empty, if it is
+    orderSeed: null,     // seeds the tie-break shuffle in the serving queue
+    queue: [],           // this participant's clips, in the order they'll see them
+    qIndex: 0,           // how far along that queue they are
+    queueReady: false
+  };
+  let prevView = null;            // drives the login typing replay
+  restoreSession();               // survive page reloads (e.g. live-reload servers, accidental refresh)
+  let annotations = loadAnnotations();
 
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const fmt = t => { if (t==null) return '--:--.--'; const m=Math.floor(t/60), s=t%60; return String(m).padStart(2,'0')+':'+s.toFixed(2).padStart(5,'0'); };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = t => {
+    if (t == null) return '--:--.--';
+    const m = Math.floor(t / 60), s = t % 60;
+    return String(m).padStart(2, '0') + ':' + s.toFixed(2).padStart(5, '0');
+  };
+  // The frame CONTAINING time t is floor(t*fps) - never round(), which would
+  // report the next frame once t sits past a frame's midpoint.
+  const frameOf = (t, fps) => Math.floor(t * (Number(fps) || 30) + 1e-6);
 
-  function render() {
-    whoBox.innerHTML = state.user ? `<span>${esc(state.user.name)} · ${esc(state.user.status)}</span><button onclick="window.__act('logout')">Log out</button>` : '';
-    let html = '';
-    if (state.view === 'login') html = viewLogin();
-    else if (state.view === 'collections') html = viewCollections();
-    else if (state.view === 'videos') html = viewVideos();
-    else if (state.view === 'player') html = viewPlayer();
-    app.innerHTML = html;
-    if (state.view === 'player') startClock(); else stopClock();
+  /* ---------- persistence ---------- */
+  function loadAnnotations() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+    catch { return []; }
+  }
+  function saveAnnotations() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(annotations));
   }
 
-  function viewLogin() {
-    return `<div class="card" style="max-width:460px;margin:10px auto;">
-      <h2 style="margin-bottom:6px;">Join the study</h2>
-      <p class="muted" style="margin-bottom:18px;">You'll watch short videos of a capillary refill test and mark the moment you see the skin color return.</p>
-      <div class="field"><label>Full name</label><input id="f-name" placeholder="e.g. A. Perera"></div>
-      <div class="field"><label>Status / role</label>
-        <select id="f-status"><option value="">Select…</option><option>Student</option><option>Nurse</option><option>Doctor</option><option>Medical student</option><option>Researcher</option><option>Other</option></select></div>
-      <div class="field"><label>Age group</label>
-        <select id="f-age"><option value="">Select…</option><option>18–24</option><option>25–34</option><option>35–44</option><option>45–54</option><option>55+</option></select></div>
-      <button class="btn" style="width:100%;" onclick="window.__act('login')">Start</button>
-      ${state.err ? `<div class="err">${esc(state.err)}</div>` : ''}
-    </div>`;
+  /* ---------- session (login + position) survives a page reload ---------- */
+  function saveSession() {
+    try {
+      if (!state.user) { localStorage.removeItem(SESSION_KEY); return; }
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        user: state.user,
+        // The queue is rebuilt from scratch on every load (it has to be - the
+        // set of clips this person has already marked may have grown), so only
+        // who they are and their draw order are worth keeping.
+        orderSeed: state.orderSeed
+      }));
+    } catch {}
+  }
+  function restoreSession() {
+    try {
+      const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      if (s && s.user && s.user.name) {
+        state.user = s.user;
+        // Hold on the "preparing" card until the rebuilt queue arrives.
+        state.view = 'loading';
+        // Reuse the saved order so a refresh doesn't redraw a different one; a
+        // session saved before this feature existed just gets one now.
+        state.orderSeed = Number.isFinite(s.orderSeed) ? s.orderSeed : newOrderSeed();
+        // marked/saving/messages always start clean after a reload.
+        state.marked = null; state.saving = false; state.msg = ''; state.err = '';
+        // A restored session skips the login screen, so the sign-in check
+        // never runs for it - repeat the same per-name test here.
+        if (!hasOnboarded(state.user.name)) { state.view = 'onboarding'; state.obPhase = 'cards'; state.cardPage = 0; state.onboardPage = 0; state.obAtStop = false; state.obBroken = false; state.obImmersiveTried = false; }
+      }
+    } catch {}
+  }
+  /* ---------- remembered login (survives Log out, unlike the session above) ----------
+     A shared ward device gets logged out between shifts, but it's usually the
+     same person coming back to work through their next set - so the LAST
+     name/role/age used on this device is kept separately and offered back as
+     a one-click "Continue as X" the next time the login screen is shown. */
+  function saveLastLogin(user) {
+    try { localStorage.setItem(LAST_LOGIN_KEY, JSON.stringify(user)); } catch {}
+  }
+  function loadLastLogin() {
+    try {
+      const u = JSON.parse(localStorage.getItem(LAST_LOGIN_KEY) || 'null');
+      return (u && u.name && u.status) ? u : null;
+    } catch { return null; }
+  }
+  /* ---------- who has seen the walkthrough ----------
+     Gated per PARTICIPANT, not per browser. Several people share one phone in
+     a ward, so a single "seen it" flag meant only the first of them ever got
+     the explanation. Names are matched case- and space-insensitively; the old
+     boolean flag parses to a non-array and is simply ignored, which shows the
+     walkthrough again once - the safer way round. */
+  function onboardedNames() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(ONBOARD_KEY) || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch { return []; }
+  }
+  // A function declaration, not a const arrow: restoreSession() runs during
+  // start-up BEFORE this line, and a const would still be in its temporal dead
+  // zone then - calling it threw "Cannot access 'nameKey' before initialization",
+  // which the restore try/catch swallowed, silently skipping the walkthrough
+  // check on every refresh. A hoisted function is safe to call from anywhere.
+  function nameKey(n) { return String(n || '').trim().toLowerCase(); }
+  function hasOnboarded(name) {
+    const k = nameKey(name);
+    return !!k && onboardedNames().includes(k);
+  }
+  function markOnboarded(name) {
+    const k = nameKey(name);
+    if (!k) return;
+    const list = onboardedNames();
+    if (list.includes(k)) return;
+    list.push(k);
+    // Keep the record from growing without bound on a shared device.
+    try { localStorage.setItem(ONBOARD_KEY, JSON.stringify(list.slice(-200))); } catch {}
   }
 
-  function viewCollections() {
-    const items = COLLECTIONS.map(c => `
-      <div class="folder-item" onclick="window.__act('opencol','${c.id}')">
-        <div><div class="t">📁 ${esc(c.name)}</div><div class="m">${c.videos.length} video${c.videos.length!==1?'s':''}</div></div>
-        <span class="badge">Open</span>
-      </div>`).join('');
-    return `<h2 style="margin-bottom:4px;">Collections</h2>
-      <p class="muted" style="margin-bottom:16px;">Select a folder to see its videos.</p>
-      ${items || '<div class="card muted">No collections yet.</div>'}`;
+  /* ---------- per-participant running order ----------
+     With one fixed order, every participant annotates the same opening clips
+     and the later ones collect almost nothing. Each sign-in draws a seed that
+     shuffles BOTH the collections and the clips inside them, so one viewer
+     opens on Collection 01, the next on Collection 03, and the workload
+     spreads across the whole library. The seed is saved with the session, so
+     a reload keeps the order steady mid-study; signing in again draws a fresh
+     one. Marks are tied to clip ids (see isDone), so reordering never
+     disturbs anything already recorded. */
+  function newOrderSeed() {
+    return Math.floor(Math.random() * 4294967296) >>> 0;
   }
-
-  function viewVideos() {
-    const col = COLLECTIONS.find(c => c.id === state.col);
-    const items = col.videos.map((v,i) => `
-      <div class="vid-item" onclick="window.__act('openvid','${v.id}')">
-        <div><div class="t">${esc(v.title)}</div><div class="m">VIDEO ${String(i+1).padStart(2,'0')}</div></div>
-        <span class="badge">Watch</span>
-      </div>`).join('');
-    return `<div class="crumb"><a onclick="window.__act('backcols')">Collections</a> / ${esc(col.name)}</div>
-      <h2 style="margin-bottom:16px;">${esc(col.name)}</h2>
-      ${items || '<div class="card muted">No videos in this collection.</div>'}`;
+  // mulberry32: tiny deterministic PRNG - one seed always yields one order.
+  function seededRandom(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
   }
-
-  function viewPlayer() {
-    const col = COLLECTIONS.find(c => c.id === state.col);
-    const v = col.videos.find(x => x.id === state.vid);
-    return `<div class="crumb"><a onclick="window.__act('backcols')">Collections</a> / <a onclick="window.__act('opencol','${col.id}')">${esc(col.name)}</a> / ${esc(v.title)}</div>
-      <h2 style="margin-bottom:12px;">${esc(v.title)}</h2>
-      <video id="vid" src="${esc(v.url)}" controls playsinline preload="metadata"></video>
-      <div class="readout">
-        <div class="clock"><span class="lbl">Video time</span><span id="clock">00:00.00</span></div>
-        <button class="mark-btn" onclick="window.__act('mark')">● Mark color change</button>
-      </div>
-      ${state.marked != null ? `
-        <div class="marked">
-          <div>You marked the color change at <span class="mt">${fmt(state.marked)}</span> <span class="muted">(${state.marked.toFixed(2)} s)</span></div>
-          <div style="display:flex;gap:8px;">
-            <button class="btn ghost small" onclick="window.__act('remark')">Re-mark</button>
-            <button class="btn small" onclick="window.__act('submit')">Submit answer</button>
-          </div>
-        </div>` : `<p class="muted" style="margin-top:12px;">Play the video, then press the red button the instant you see the color change.</p>`}
-      ${state.msg ? `<div class="ok">${esc(state.msg)}</div>` : ''}
-      ${state.err ? `<div class="err">${esc(state.err)}</div>` : ''}`;
-  }
-
-  let clockTimer = null;
-  function startClock() {
-    stopClock();
-    clockTimer = setInterval(() => {
-      const vid = document.getElementById('vid'); const c = document.getElementById('clock');
-      if (vid && c) c.textContent = fmt(vid.currentTime);
-    }, 50);
-  }
-  function stopClock() { if (clockTimer) { clearInterval(clockTimer); clockTimer = null; } }
-
-  async function submitToSheet(payload) {
-    if (!SHEET_ENDPOINT || SHEET_ENDPOINT.includes('PASTE_YOUR')) {
-      throw new Error('no-endpoint');
+  function shuffled(list, rand) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) {          // Fisher-Yates
+      const j = Math.floor(rand() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
     }
-    await fetch(SHEET_ENDPOINT, {
+    return a;
+  }
+  /* ---------- the serving queue ----------
+     Participants no longer pick a collection; the app hands them clips one
+     after another. The order is chosen to even out coverage:
+
+       1. drop every clip this person has already marked (never repeat one),
+       2. sort what is left by how many marks each clip already carries,
+          fewest first, so the quietest clips get served before the busy ones,
+       3. shuffle WITHIN each equal-count tier, so two people signing in at
+          the same moment aren't handed the identical clip.
+
+     EXCEPT the core set: clips given a `core_order` in Studio ("Add to first
+     10") come first, for everyone, in that fixed order - so every participant
+     marks the same hand-picked clips and observers can be compared on common
+     ground. Balancing applies only to what comes after them. A returning
+     participant just continues: core clips they already marked are skipped
+     like any other. See supabase_core_clips.sql.
+
+     `times_annotated` comes from the videos table (see supabase_balancing.sql).
+     If that column isn't there yet every clip reads as zero, the whole library
+     lands in one tier, and step 3 alone still scatters people across it. */
+  const SET_SIZE = 20;          // clips per run before we offer a breather
+  let POOL = [];                // every clip, flat, exactly as fetched
+  let discovery = null;         // resolves once the library has been loaded
+
+  function buildQueue(seenIds) {
+    const rand = seededRandom(state.orderSeed ?? newOrderSeed());
+    const core = [];
+    const tiers = new Map();
+    for (const v of POOL) {
+      if (v.videoId && seenIds.has(v.videoId)) continue;      // already marked
+      if (v.coreOrder != null) { core.push(v); continue; }    // the fixed first set
+      const n = Number(v.timesAnnotated) || 0;
+      if (!tiers.has(n)) tiers.set(n, []);
+      tiers.get(n).push(v);
+    }
+    const out = core.sort((a, b) => a.coreOrder - b.coreOrder);
+    for (const n of [...tiers.keys()].sort((a, b) => a - b)) {
+      out.push(...shuffled(tiers.get(n), rand));
+    }
+    return out;
+  }
+
+  /* Everything this participant has already marked - the browser's own record
+     merged with the server's. Local alone would forget on a new phone or a
+     cleared cache and start showing old clips again. */
+  async function fetchSeen(name) {
+    const ids = new Set();
+    for (const a of annotations) {
+      if (a.name === name && a.videoId) ids.add(a.videoId);
+    }
+    try {
+      const res = await fetch(`${REST_URL}/rpc/crt_seen_videos`, {
+        method: 'POST',
+        headers: SUPA_HEADERS,
+        body: JSON.stringify({ p_name: name })
+      });
+      if (res.ok) {
+        for (const row of await res.json()) {
+          const id = (row && row.video_id) || row;
+          if (id) ids.add(id);
+        }
+      }
+    } catch { /* helper not installed, or offline - the local record stands */ }
+    return ids;
+  }
+
+  /* ---------- returning-participant lookup ----------
+     Looks a typed name up against past submissions via the crt_lookup_participant
+     RPC (see supabase_returning_users.sql). Returns null if the helper hasn't
+     been installed yet, the request fails, or nobody matches - every one of
+     those cases must leave the name field behaving exactly as it does today,
+     never a stuck spinner or a console error. */
+  async function lookupReturning(name) {
+    try {
+      const res = await fetch(`${REST_URL}/rpc/crt_lookup_participant`, {
+        method: 'POST',
+        headers: SUPA_HEADERS,
+        body: JSON.stringify({ p_name: name })
+      });
+      if (!res.ok) return null;              // RPC missing (SQL not run yet) or rejected
+      const rows = await res.json();
+      const row = Array.isArray(rows) ? rows[0] : rows;
+      if (!row || !row.exists_flag) return null;
+      return {
+        canonicalName: row.canonical_name || name,
+        role: row.role || '',
+        ageGroup: row.age_group || '',
+        nextSuffix: Number(row.next_suffix) || 2
+      };
+    } catch { return null; }                 // offline, CORS, or any other network failure
+  }
+
+  /* =========================================================================
+     FEEDBACK DELIVERY
+
+     This is a static site (GitHub Pages) with no server of its own, so the
+     feedback form posts to FormSubmit, which forwards it as an email.
+
+     TWO THINGS TO KNOW:
+     1. The FIRST message sent through this triggers a one-time confirmation
+        email from FormSubmit to the address below. Until that link is
+        clicked, nothing is delivered.
+     2. The address below is visible in this file's source, so scrapers can
+        read it. To hide it, send one message, then take the alias FormSubmit
+        emails you (it looks like formsubmit.co/ajax/xxxxxxxxxxxx) and put
+        that in FEEDBACK_ENDPOINT instead of the plain address.
+
+     If the request fails for any reason the form offers a plain mailto:
+     link instead, so feedback is never simply lost.
+     ========================================================================= */
+  const FEEDBACK_TO = 'nilaweeravenujamsi@gmail.com';
+  const FEEDBACK_ENDPOINT = `https://formsubmit.co/ajax/${FEEDBACK_TO}`;
+  const FEEDBACK_SUBJECT = 'CRT feedback';
+
+  function mailtoFallback() {
+    const body = encodeURIComponent(state.fbText || '');
+    return `mailto:${FEEDBACK_TO}?subject=${encodeURIComponent(FEEDBACK_SUBJECT)}&body=${body}`;
+  }
+
+  async function sendFeedback(message, replyTo, subject) {
+    const res = await fetch(FEEDBACK_ENDPOINT, {
       method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify(payload)
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        _subject: subject || FEEDBACK_SUBJECT,
+        _template: 'table',
+        message,
+        // Only sent when they actually asked for a reply; FormSubmit uses
+        // _replyto as the Reply-To header so hitting reply just works.
+        ...(replyTo ? { _replyto: replyTo, email: replyTo } : {}),
+        page: location.href,
+        participant: (state.user && state.user.name) || '(not signed in)'
+      })
+    });
+    if (!res.ok) throw new Error(`Feedback service returned ${res.status}`);
+    return true;
+  }
+
+  /* ---------- "flag a problem with this clip" ----------
+     A one-click escape hatch for a clip that won't play, distinct from
+     "Skip clip": Skip just moves on silently; this tells the research team
+     WHICH clip failed, with no typing required. Sent through the same
+     FormSubmit endpoint as the feedback form, but with its own subject line
+     ("CRT video issue") so the two are easy to tell apart in an inbox. */
+  function loadFlaggedClips() {
+    try { return JSON.parse(localStorage.getItem(FLAG_KEY) || '[]'); }
+    catch { return []; }
+  }
+  function saveFlaggedClips() {
+    try { localStorage.setItem(FLAG_KEY, JSON.stringify([...state.flaggedClips].slice(-500))); }
+    catch {}
+  }
+  function reportBrokenClip(clip, auto) {
+    const who = state.user ? `${state.user.name} · ${state.user.status}` : '(not signed in)';
+    const how = auto
+      ? 'A clip failed to load and the site skipped it automatically.'
+      : 'A participant flagged a clip as not playing.';
+    const message =
+      `${how}\n\n` +
+      `Clip: ${clip.title || '(untitled)'}\n` +
+      `Video id: ${clip.videoId || clip.id}\n` +
+      `File: ${clip.file || '(unknown)'}\n` +
+      `Collection: ${clip.collectionName || '(none)'}\n` +
+      `Reported by: ${who}`;
+    return sendFeedback(message, '', 'CRT video issue');
+  }
+
+  /* A clip the browser cannot play (corrupt file, unreachable object) must not
+     strand the participant - least of all on clip 1, where it reads as "the
+     whole study is broken" and they leave. When that happens the site reports
+     which clip failed (so the team can fix it in Studio) and moves on by
+     itself, exactly as pressing Skip would.
+
+     A guard rail: if clips keep failing one after another, that is a dropped
+     connection, not a run of individually bad files, so after a few in a row
+     it stops rather than silently blowing through the whole set - and says the
+     clips are not loading, which is the honest message and offers a retry. */
+  const AUTO_SKIP_LIMIT = 4;
+  const autoReportedClips = new Set();
+  function autoSkipBrokenClip(clip) {
+    if (clip) {
+      // Deduped in memory only: an automatic report must not mark the clip as
+      // "reported" for the participant's own Flag button on this browser.
+      const key = clipKey(clip);
+      if (key && !autoReportedClips.has(key)) {
+        autoReportedClips.add(key);
+        // Best effort: the skip must happen whether or not the email sends.
+        try { reportBrokenClip(clip, true).catch(() => {}); } catch {}
+      }
+    }
+    state.autoSkipStreak = (state.autoSkipStreak || 0) + 1;
+    // Two ways this is an outage rather than a stray bad file:
+    //   - several clips fail back-to-back (a dropped connection mid-run), or
+    //   - we are about to run off the end of the queue having NEVER managed to
+    //     play a single clip. Landing on "All done - you've marked every clip"
+    //     when nothing ever loaded would be a flat lie.
+    const reachesEnd = state.qIndex + 1 >= state.queue.length;
+    if (state.autoSkipStreak >= AUTO_SKIP_LIMIT ||
+        (reachesEnd && !state.everPlayedAClip)) {
+      state.autoSkipStreak = 0;
+      state.libraryError = 'The clips are not loading. This is usually a '
+        + 'connection problem - please check your internet and try again.';
+      state.view = 'nolibrary';
+      return render();
+    }
+    return advanceQueue();
+  }
+
+  /* ---------- full-clip preload ----------
+     Clips used to stream straight from Supabase Storage, so a slow
+     connection could stutter mid-playback. Each clip is now fully fetched
+     into memory FIRST and played back from that local copy - see
+     attachVideoEvents() for where a clip's <video src> gets filled in once
+     this resolves. Held in memory only (a Blob + an object: URL); nothing
+     touches disk, and nothing needs a storage permission. */
+  const clipBlobCache = new Map();       // clip key -> blob: URL
+  const clipBlobOrder = [];              // clip keys, oldest use first
+  const clipFetchPromises = new Map();   // clip key -> in-flight Promise<url|null>
+  const CLIP_CACHE_LIMIT = 4;            // current clip + a couple prefetched + slack
+
+  // videoId (the Supabase row's UUID) uniquely identifies a clip; falls back
+  // to the local id for the rare case a clip has no DB row behind it.
+  function clipKey(c) { return (c && (c.videoId || c.id)) || null; }
+
+  // Marks a clip as just-used and evicts the LEAST recently used one once
+  // the cache is over its limit - except whatever is on screen right now,
+  // which must never be revoked out from under the <video> element.
+  function touchClipCache(key) {
+    const i = clipBlobOrder.indexOf(key);
+    if (i !== -1) clipBlobOrder.splice(i, 1);
+    clipBlobOrder.push(key);
+    while (clipBlobOrder.length > CLIP_CACHE_LIMIT) {
+      const evictKey = clipBlobOrder[0];
+      if (evictKey === clipKey(currentClip())) break;
+      clipBlobOrder.shift();
+      const url = clipBlobCache.get(evictKey);
+      if (url) { try { URL.revokeObjectURL(url); } catch {} }
+      clipBlobCache.delete(evictKey);
+    }
+  }
+
+  // Downloads one clip's .mp4 in full, reporting progress (0-99; the last
+  // 1% covers turning the bytes into a Blob) when the response carries a
+  // Content-Length. Degrades to an indeterminate download (no onProgress
+  // calls) when the server doesn't send one - still resolves once done.
+  function fetchClipBlob(url, onProgress) {
+    return fetch(url).then(res => {
+      if (!res.ok) throw new Error(`clip fetch failed (${res.status})`);
+      const total = Number(res.headers.get('Content-Length')) || 0;
+      if (!res.body || !total || !onProgress) return res.blob();
+      const reader = res.body.getReader();
+      const chunks = [];
+      let received = 0;
+      const pump = () => reader.read().then(({ done, value }) => {
+        if (done) return new Blob(chunks);
+        chunks.push(value);
+        received += value.length;
+        onProgress(Math.min(99, Math.round((received / total) * 100)));
+        return pump();
+      });
+      return pump();
+    }).then(blob => URL.createObjectURL(blob));
+  }
+
+  // Ensures `clip` has a cached, fully-downloaded blob: URL - reusing a
+  // cached one or an in-flight fetch already under way for it. NEVER
+  // rejects: resolves to null on any failure, so callers fall back to the
+  // clip's plain direct Storage URL and playback still works, just
+  // streamed the ordinary way instead of preloaded.
+  function ensureClipReady(clip, onProgress) {
+    const key = clipKey(clip);
+    if (!key) return Promise.resolve(null);
+    if (clipBlobCache.has(key)) { touchClipCache(key); return Promise.resolve(clipBlobCache.get(key)); }
+    let p = clipFetchPromises.get(key);
+    if (!p) {
+      p = fetchClipBlob(clip.url, onProgress)
+        .then(url => { clipBlobCache.set(key, url); touchClipCache(key); return url; })
+        .catch(() => null)
+        .finally(() => clipFetchPromises.delete(key));
+      clipFetchPromises.set(key, p);
+    }
+    return p;
+  }
+
+  // Quietly warms the cache for the next couple of clips in the queue, so
+  // they're often already local by the time the participant reaches them.
+  // Fire-and-forget and best-effort - never awaited, never delays the
+  // CURRENT clip's own load.
+  function prefetchAhead() {
+    for (let i = state.qIndex + 1; i < Math.min(state.qIndex + 3, state.queue.length); i++) {
+      const c = state.queue[i];
+      const key = clipKey(c);
+      if (c && key && !clipBlobCache.has(key) && !clipFetchPromises.has(key)) ensureClipReady(c);
+    }
+  }
+
+  async function prepareQueue() {
+    try { await discovery; } catch {}
+    const seen = state.user ? await fetchSeen(state.user.name) : new Set();
+    state.queue = buildQueue(seen);
+    state.qIndex = 0;
+    state.queueReady = true;
+  }
+
+  const currentClip = () => (state.queue && state.queue[state.qIndex]) || null;
+  /* Step to the next clip in the queue. At a set boundary the run pauses on the
+     "set complete" screen instead of rolling straight on; once the queue is
+     exhausted there is nothing left to mark. Used both after a saved mark and
+     by the plain "Skip clip" button, so the two can never drift apart. */
+  function advanceQueue() {
+    state.qIndex += 1;
+    state.marked = null; state.msg = ''; state.err = '';
+    if (state.qIndex >= state.queue.length) state.view = noClipView();
+    else if (state.qIndex % SET_SIZE === 0) state.view = 'setdone';
+    else state.view = 'player';
+    return render();
+  }
+  /* Where to go when there is no clip to show. "All done" is only honest if
+     the library actually loaded and this person has worked through it; if the
+     library itself is empty or unreachable, that is a fault to report, not a
+     finish line to congratulate someone on. */
+  const noClipView = () => (POOL.length ? 'finished' : 'nolibrary');
+  const nextView = () => (currentClip() ? 'player' : noClipView());
+  // How far through the current run of SET_SIZE they are.
+  const setDone = () => state.qIndex % SET_SIZE;
+  const setNumber = () => Math.floor(state.qIndex / SET_SIZE) + 1;
+  // Clips left in this run - a final short set is normal near the end.
+  const setTotal = () => Math.min(SET_SIZE, state.queue.length - (setNumber() - 1) * SET_SIZE);
+
+  /* ---------- icons ----------
+     Inline SVG rather than emoji: emoji render differently on every platform
+     (and often in full colour), which fights the palette and looks unlike a
+     clinical tool. These are stroke icons that inherit currentColor, so they
+     stay correct in both themes at any size. */
+  const ICON = {
+    sun:   '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon:  '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+    logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+    down:  '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+    retry: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+    back:  '<path d="m15 18-6-6 6-6"/>',
+    fwd:   '<path d="m9 18 6-6-6-6"/>',
+    folder:'<path d="M4 20a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4.9a2 2 0 0 1 1.7.9l.9 1.4a2 2 0 0 0 1.7.9H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    dot:   '<circle cx="12" cy="12" r="7" fill="currentColor" stroke="none"/>',
+    close: '<path d="M18 6 6 18M6 6l12 12"/>',
+    flag:  '<path d="M5 21V4"/><path d="M5 4h13l-3 4 3 4H5"/>',
+    help:  '<circle cx="12" cy="12" r="9"/><path d="M9.2 9.3a2.8 2.8 0 0 1 5.4 1c0 1.9-2.8 2.5-2.8 2.5"/><path d="M12 17h.01"/>',
+  };
+  // size: px. Stroke width scales down a little on big icons so weight looks even.
+  function icon(name, size = 17) {
+    const d = ICON[name];
+    if (!d) return '';
+    return `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" `
+         + `fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" `
+         + `stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
+  }
+
+  /* ---------- theme ---------- */
+  function currentTheme() {
+    // Dark unless the viewer has explicitly switched to light.
+    return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  }
+  function toggleTheme() {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_KEY, next); } catch {}
+    render();
+  }
+
+  // Skip, or reaching the last page's Start button, both end onboarding the
+  // same way: gate it shut for this browser and drop into Collections.
+  function finishOnboarding() {
+    obExitImmersive();   // drop fullscreen / orientation lock on the way out
+    // Re-opened from the player ("How it works")? Just go back to the clip
+    // they were on - don't touch the first-run gate or the queue.
+    if (state.onboardReplay) {
+      state.onboardReplay = false;
+      state.onboardPage = 0;
+      state.view = 'player';
+      return render();
+    }
+    markOnboarded(state.user && state.user.name);
+    state.onboardPage = 0;
+    // Straight into the first clip - there is nothing to choose.
+    state.view = state.queueReady ? nextView() : 'loading';
+    return render();
+  }
+
+  // Write one annotation row into the Supabase `annotations` table.
+  // Keeps the same function name so the rest of the app (queue, retry,
+  // offline resilience) is untouched.
+  async function saveToExcel(payload) {
+    // Map the app's payload onto the annotations table columns.
+    const row = {
+      display_name: payload.name,
+      role: payload.status,
+      age_group: payload.age,
+      video_id: payload.videoId || null,
+      skipped: false,
+      mark_file_time_s: payload.rawTimeSeconds === '' ? null : payload.rawTimeSeconds,
+      frame_number: payload.frameIndex === '' ? null : payload.frameIndex,
+      crt_s: payload.crtSeconds === '' ? null : payload.crtSeconds,
+      fps_used: payload.fps === '' ? null : payload.fps,
+      release_file_time_s: payload.stampTimeSeconds === '' ? null : payload.stampTimeSeconds,
+      stamp_frame_used: payload.stampFrame === '' ? null : payload.stampFrame,
+      submitted_at: payload.submittedAt
+    };
+    // return=minimal → Supabase won't try to SELECT the row back after
+    // insert, so we don't need a public read policy on `annotations`
+    // (participants can submit but never read others' marks).
+    const response = await fetch(`${REST_URL}/annotations`, {
+      method: 'POST',
+      headers: { ...SUPA_HEADERS, 'Prefer': 'return=minimal' },
+      body: JSON.stringify(row)
+    });
+    if (!response.ok) {
+      const text = await response.text().catch(() => '');
+      throw new Error(text || `Supabase rejected the annotation (${response.status}).`);
+    }
+    return { ok: true };
+  }
+
+  /* ---------- reveal on scroll ----------
+     The About page lands as one tall block of text; letting each section
+     arrive as it scrolls into view makes it feel written for the reader
+     rather than dumped on them.
+
+     Progressive enhancement on purpose: the class that HIDES a section is
+     added here in JS, never in the stylesheet. If this never runs - reduced
+     motion, a thrown error earlier in render - every section is simply
+     visible, which is the safe way to fail.
+
+     This checks each pending section's POSITION once per scroll frame rather
+     than using an IntersectionObserver. An observer only fires when a section
+     crosses a threshold, and a jump - the drawer's "Send feedback" scrolls
+     straight down to #feedback, and Cmd/Ctrl+End does the same - can carry a
+     whole section from below the fold to above it between two frames. The
+     observer never fires for it and it stays blank behind the reader. A
+     position check has no such blind spot: anything at or above the reveal
+     line is revealed, however it got there. */
+  let revealPending = [];
+  let revealQueued = false;
+  function revealSweep() {
+    revealQueued = false;
+    const line = window.innerHeight * 0.92;     // where a section reveals
+    revealPending = revealPending.filter(el => {
+      // A detached element (the view changed under us) reports all zeros, so
+      // it falls through here and drops off the list by itself.
+      if (el.getBoundingClientRect().top >= line) return true;
+      el.classList.add('in');
+      return false;
+    });
+    if (!revealPending.length) {
+      window.removeEventListener('scroll', onRevealScroll, true);
+      window.removeEventListener('resize', onRevealScroll);
+    }
+  }
+  function onRevealScroll() {
+    if (revealQueued) return;                   // at most one sweep per frame
+    revealQueued = true;
+    requestAnimationFrame(revealSweep);
+  }
+  function setupReveals() {
+    const reduce = window.matchMedia &&
+                   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    const fresh = [];
+    document.querySelectorAll('.about-hero, .about-sec, .about-credit').forEach(el => {
+      if (el.dataset.reveal) return;            // already handled this element
+      el.dataset.reveal = '1';
+      el.classList.add('reveal');
+      fresh.push(el);
+    });
+    if (!fresh.length) return;
+    revealPending = revealPending.concat(fresh);
+    // capture:true so a scroll inside a nested scroller counts too
+    window.addEventListener('scroll', onRevealScroll, true);
+    window.addEventListener('resize', onRevealScroll);
+    requestAnimationFrame(revealSweep);         // whatever is already in view
+  }
+
+  /* ---------- pointer glow ----------
+     A soft light that follows the cursor across the sign-in cards, so the page
+     feels responsive under the hand rather than flat. Enhancement only: it
+     runs solely on a real mouse (hover + fine pointer) and never under reduced
+     motion. On a phone, or if it never runs, the cards are exactly as before.
+     A render replaces the DOM, so the listeners are re-attached each time; the
+     dataset guard stops the same node being wired twice. rAF-throttled so a
+     fast mouse can't schedule more than one style write per frame. */
+  function setupPointerGlow() {
+    if (!window.matchMedia) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.querySelectorAll('.login-card, .about-panel').forEach(card => {
+      if (card.dataset.glow) return;
+      card.dataset.glow = '1';
+      let queued = false, lx = 0, ly = 0;
+      card.addEventListener('pointermove', e => {
+        const r = card.getBoundingClientRect();
+        lx = (e.clientX - r.left) / r.width * 100;
+        ly = (e.clientY - r.top) / r.height * 100;
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          card.style.setProperty('--mx', lx + '%');
+          card.style.setProperty('--my', ly + '%');
+        });
+      });
     });
   }
 
-  window.__act = async function(act, id) {
-    state.msg=''; state.err='';
-    if (act==='login') {
-      const name=document.getElementById('f-name').value.trim();
-      const status=document.getElementById('f-status').value;
-      const age=document.getElementById('f-age').value;
-      if (!name||!status) { state.err='Name and status are required.'; return render(); }
-      state.user = { name, status, age };
-      state.view='collections'; return render();
+  /* ---------- render ---------- */
+  function render() {
+    saveSession();
+    document.body.dataset.view = state.view;
+    const dark = currentTheme() === 'dark';
+    let actions = `<button class="icon-btn square" title="Switch to ${dark ? 'light' : 'dark'} mode"
+      aria-label="Switch to ${dark ? 'light' : 'dark'} mode" onclick="window.__act('theme')">${icon(dark ? 'sun' : 'moon')}</button>`;
+    if (state.user) {
+      actions += `<span class="who">${esc(state.user.name)} · ${esc(state.user.status)}</span>`;
+      const pending = annotations.filter(a => a.synced === false).length;
+      if (pending) actions += `<button class="sync-warn" title="${pending} mark(s) not yet saved - click to retry" onclick="window.__act('retrysync')">${icon('retry', 15)} ${pending} unsaved</button>`;
+      actions += `<button onclick="window.__act('logout')">${icon('logout', 15)} Log out</button>`;
     }
-    if (act==='logout') { state.user=null; state.view='login'; return render(); }
-    if (act==='opencol') { state.col=id; state.view='videos'; return render(); }
-    if (act==='backcols') { state.view='collections'; state.col=null; return render(); }
-    if (act==='openvid') { state.vid=id; state.marked=null; state.view='player'; return render(); }
-    if (act==='mark') {
-      const vidEl=document.getElementById('vid');
-      if (!vidEl||!vidEl.currentTime) { state.err='Play the video first, then mark.'; return render(); }
-      state.marked=vidEl.currentTime; return render();
+    hdrActions.innerHTML = actions;
+
+    let html = '';
+    if (state.view === 'login') html = viewLogin();
+    else if (state.view === 'onboarding') html = viewOnboarding();
+    else if (state.view === 'loading') html = viewLoading();
+    else if (state.view === 'setdone') html = viewSetDone();
+    else if (state.view === 'finished') html = viewFinished();
+    else if (state.view === 'nolibrary') html = viewLibraryUnavailable();
+    else if (state.view === 'paused') html = viewPaused();
+    else if (state.view === 'player') html = viewPlayer();
+    else if (state.view === 'about') html = viewAbout();
+    app.innerHTML = html;
+    renderDrawer();
+    setupReveals();
+    setupPointerGlow();
+
+    if (state.view === 'player') { attachVideoEvents(); startClock(); } else stopClock();
+    // The walkthrough's <video> is a fresh element on every full render -
+    // wire up its stop-watcher and start it playing if the screen allows.
+    if (state.view === 'onboarding' && state.obPhase === 'video') {
+      syncOnboardVideo();
+      obMaybeShowRotate();
+      // Fullscreen needs a user gesture; the card's "Watch the demo" tap
+      // renders synchronously inside that gesture, so this call rides it.
+      if (!state.obImmersiveTried) { state.obImmersiveTried = true; obEnterImmersive(); }
     }
-    if (act==='remark') { state.marked=null; return render(); }
-    if (act==='submit') {
-      const col = COLLECTIONS.find(c => c.id===state.col);
-      const v = col.videos.find(x => x.id===state.vid);
-      const payload = {
-        name: state.user.name, status: state.user.status, age: state.user.age,
-        collection: col.name, videoTitle: v.title,
-        timeSeconds: Number(state.marked.toFixed(3)),
-        submittedAt: new Date().toISOString()
-      };
-      try {
-        await submitToSheet(payload);
-        state.msg='Saved. Thank you!';
-      } catch(e) {
-        state.err='Could not reach the data sheet. Ask the researcher to check the setup. (Your time was: ' + payload.timeSeconds + 's)';
+
+    // Replay the typing when the viewer ARRIVES at the login screen (initial
+    // load or after logging out), not on a validation re-render.
+    if (state.view === 'login') {
+      typeQuote(prevView !== 'login');
+      try { localStorage.setItem(INTRO_KEY, '1'); } catch {}
+    }
+    prevView = state.view;
+    primeBackTrap();
+  }
+
+  /* ---------- browser / phone Back button ----------
+     This is a single page with no URL routes, so the device Back button would
+     otherwise leave the site entirely from any screen - on a phone, where the
+     header and breadcrumb are hidden in the player, that felt like the app
+     just quit. Keep one extra history entry parked ahead of the app; when Back
+     consumes it, step UP one level (player → video list → collections) and
+     re-arm, so Back only leaves the site from the collections menu itself. */
+  let backTrapPrimed = false;
+  function primeBackTrap() {
+    if (backTrapPrimed) return;
+    // Only start trapping once the viewer is actually inside the app.
+    if (!state.user || state.view === 'login') return;
+    try { history.pushState({ crtTrap: 1 }, ''); backTrapPrimed = true; } catch {}
+  }
+  window.addEventListener('popstate', () => {
+    if (!backTrapPrimed) return;               // trap not armed yet - let it be
+    // The drawer and the About page are the first things Back should undo -
+    // on a phone, Back is how people expect to close a menu or leave a
+    // sub-page, not how they expect to leave the site.
+    if (state.drawerOpen) {
+      state.drawerOpen = false; renderDrawer();
+      try { history.pushState({ crtTrap: 1 }, ''); } catch {}
+      return;
+    }
+    if (state.view === 'about') {
+      window.__act('aboutback');
+      try { history.pushState({ crtTrap: 1 }, ''); } catch {}
+      return;
+    }
+    if (state.view === 'player') {
+      // There is no list to climb back to any more, so Back pauses the run -
+      // which is also the one place that offers a deliberate way out.
+      state.marked = null; state.msg = ''; state.err = '';
+      state.view = 'paused';
+      stopClock(); render();
+      try { history.pushState({ crtTrap: 1 }, ''); } catch {}
+    } else if (state.view === 'onboarding') {
+      // Don't let Back drop out of the walkthrough into a blank history slot.
+      render();
+      try { history.pushState({ crtTrap: 1 }, ''); } catch {}
+    }
+    // paused / setdone / finished / login: let Back proceed and leave the site.
+  });
+
+  // The quote types itself out on the first paint of each page load. Typing
+  // is done in JS rather than a CSS steps() animation because the line wraps:
+  // a width-based reveal would clip mid-word at narrow widths.
+  const QUOTE = 'Two clinicians watch the same refill and read two different times.';
+  // Replays every time the login screen is ENTERED - first load, and again
+  // after a logout - but not on the re-render a failed validation causes,
+  // which would restart the text mid-read.
+  let typingRun = 0;
+
+  function typeQuote(replay) {
+    const el = document.getElementById('typed');
+    if (!el) return;
+    const reduce = window.matchMedia &&
+                   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!replay || reduce) {       // just a re-render, or the viewer opted out
+      el.textContent = QUOTE;
+      el.closest('.about-quote')?.classList.add('done');
+      return;
+    }
+    const run = ++typingRun;       // a newer run cancels this one
+    el.textContent = '';
+    let i = 0;
+    const tick = () => {
+      if (run !== typingRun) return;                   // superseded by a newer run
+      if (!document.getElementById('typed')) return;   // view changed mid-type
+      el.textContent = QUOTE.slice(0, ++i);
+      if (i < QUOTE.length) {
+        // Slight pause after punctuation reads more like a person typing.
+        const c = QUOTE[i - 1];
+        setTimeout(tick, c === ',' ? 190 : c === '.' ? 260 : 26 + Math.random() * 34);
+      } else {
+        el.closest('.about-quote')?.classList.add('done');
       }
+    };
+    setTimeout(tick, 420);
+  }
+
+  /* Inline "welcome back" confirm shown under the name field once a lookup
+     resolves. Never auto-submits - it fills the fields and lets the
+     participant press Continue or Start themselves. */
+  function viewReturningConfirm() {
+    const r = state.returning;
+    if (!r || !r.exists) return '';   // nothing to show, or a name nobody has used before
+    return `<div class="name-confirm">
+      <p>Welcome back, <b>${esc(r.canonicalName)}</b> - continue where you left off?</p>
+      <div class="name-confirm-actions">
+        <button class="btn nextvid small" onclick="window.__act('namecontinue')">Continue ${icon('fwd', 14)}</button>
+        <button class="link-btn" onclick="window.__act('namedifferent')">I'm a different person with the same name</button>
+      </div>
+    </div>`;
+  }
+
+  /* A shared ward device gets logged out between shifts, but it's usually
+     the same person typing their own name back in for the next set - so as
+     soon as what they've typed could be the start of the last name used on
+     THIS device (device-local, no server round trip), offer to fill in the
+     rest and sign back in. Nothing shows before typing starts, and nothing
+     shows once the server-verified returning-participant confirm below has
+     resolved for this exact name - no point asking the same question twice. */
+  function matchingRememberedLogin(typed) {
+    if (state.rememberedDismissed) return null;
+    const t = (typed || '').trim().toLowerCase();
+    if (!t) return null;
+    const last = loadLastLogin();
+    if (!last) return null;
+    if (!last.name.trim().toLowerCase().startsWith(t)) return null;
+    return last;
+  }
+  function rememberedConfirmHtml() {
+    if (state.returning && state.returning.exists) return '';
+    const last = matchingRememberedLogin(state.formName);
+    if (!last) return '';
+    return `<div class="name-confirm">
+      <p>Continue as <b>${esc(last.name)}</b> - ${esc(last.status)}${last.age ? ` · ${esc(last.age)}` : ''}?</p>
+      <div class="name-confirm-actions">
+        <button class="btn nextvid small" onclick="window.__act('lastlogincontinue')">Continue ${icon('fwd', 14)}</button>
+        <button class="link-btn" onclick="window.__act('lastlogindifferent')">Not you? Keep typing</button>
+      </div>
+    </div>`;
+  }
+  function renderRememberedConfirm() {
+    const el = document.getElementById('rememberedConfirm');
+    if (el) el.innerHTML = rememberedConfirmHtml();
+  }
+
+  function viewLogin() {
+    // The intro animation plays once per browser, not on every re-render
+    // (a failed validation re-renders this view and replaying it would nag).
+    let seen = false;
+    try { seen = localStorage.getItem(INTRO_KEY) === '1'; } catch {}
+    const anim = seen ? '' : ' intro';
+
+    return `<div class="login-layout${anim}">
+      <!-- Reading order is fixed: the study is NAMED first, then explained in
+           two lines, and only then are any details asked for. The hero spans
+           both columns so that order holds on a wide screen too, where the
+           form and the panel sit side by side. -->
+      <header class="study-hero">
+        <span class="hero-eyebrow">Clinical research study</span>
+        <h2 class="hero-title">Capillary Refill Time (CRT) Visual Assessment Study</h2>
+        <p class="hero-lede">Capillary refill time rests on a judgement clinicians make at the bedside
+        every day - and one that two equally experienced colleagues can read differently. You are invited
+        to make that judgement on short recorded clips, so the variation between skilled observers can be
+        measured properly. Your clinical eye is the instrument here, and we are grateful for your time.</p>
+      </header>
+
+      <div class="card login-card">
+        <div class="page-head">
+          <h2>About you</h2>
+          <p class="muted">Three details about your background, so readings can be compared across
+          professions and levels of experience. No patient data is collected.</p>
+        </div>
+        <div class="field">
+          <label for="f-name">Part of your name</label>
+          <input id="f-name" placeholder="e.g. Gihan or Imasha P." autocomplete="off" maxlength="40"
+                 value="${esc(state.formName)}"
+                 oninput="window.__formInput('formName', this.value)"
+                 onblur="window.__act('namecheck')">
+          <span class="field-hint">A part of your name is enough - it only groups your responses.</span>
+          <div id="rememberedConfirm">${rememberedConfirmHtml()}</div>
+          ${viewReturningConfirm()}
+        </div>
+        <div class="field"><label for="f-status">Professional role</label>
+          <select id="f-status" onchange="window.__formInput('formStatus', this.value)">
+            <option value="">Select…</option>
+            ${['Nurse', 'Doctor', 'Medical student', 'Paramedic', 'Researcher', 'Other']
+              .map(o => `<option ${state.formStatus === o ? 'selected' : ''}>${o}</option>`).join('')}
+          </select></div>
+        <div class="field"><label for="f-age">Age group</label>
+          <select id="f-age" onchange="window.__formInput('formAge', this.value)">
+            <option value="">Select…</option>
+            ${['18-24', '25-34', '35-44', '45-54', '55+']
+              .map(o => `<option ${state.formAge === o ? 'selected' : ''}>${o}</option>`).join('')}
+          </select></div>
+        <button class="btn block" onclick="window.__act('login')">Start</button>
+        ${state.err ? `<div class="err">${esc(state.err)}</div>` : ''}
+      </div>
+
+      <aside class="about-panel">
+        <figure class="about-quote">
+          <span class="qm open" aria-hidden="true">&ldquo;</span>
+          <blockquote><span id="typed"></span><span class="caret" aria-hidden="true"></span></blockquote>
+          <span class="qm close" aria-hidden="true">&rdquo;</span>
+        </figure>
+
+        <!-- The study itself is introduced in the hero above and the walkthrough
+             after sign-in walks through how it works step by step, so this panel
+             carries only what a participant still needs to know BEFORE they
+             agree to take part: what it costs them, and what is recorded. -->
+        <div class="about-body">
+          <span class="about-eyebrow">Before you start</span>
+
+          <div class="about-note">
+            <b>No full names.</b> A part of your name is enough - it only groups your own responses. No patient data is collected.
+          </div>
+
+          <p class="about-foot">About 5 minutes · stop after any set · saves automatically</p>
+          <button class="about-more" onclick="window.__act('about')">Read more about this study ${icon('fwd', 13)}</button>
+        </div>
+      </aside>
+    </div>`;
+  }
+
+  /* =========================================================================
+     SIDE DRAWER
+     The ☰ button in the header opens this. Rendered into its own root
+     outside #app so it survives every view change and overlays the header
+     too - the drawer is site navigation, not part of any one screen.
+     ========================================================================= */
+  function renderDrawer() {
+    const root = document.getElementById('drawerRoot');
+    const btn = document.getElementById('menuBtn');
+    if (btn) btn.setAttribute('aria-expanded', state.drawerOpen ? 'true' : 'false');
+    if (!root) return;
+    if (!state.drawerOpen) { root.innerHTML = ''; return; }
+    const onAbout = state.view === 'about';
+    root.innerHTML = `
+      <div class="drawer-backdrop" onclick="window.__act('drawerclose')"></div>
+      <nav class="drawer" role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="drawer-head">
+          <span class="drawer-title">Menu</span>
+          <button class="drawer-close" onclick="window.__act('drawerclose')" aria-label="Close menu">${icon('close', 18)}</button>
+        </div>
+        <button class="drawer-link ${onAbout ? '' : 'active'}" onclick="window.__act('drawerhome')">
+          ${icon('dot', 13)} <span>The study</span>
+        </button>
+        <button class="drawer-link ${onAbout ? 'active' : ''}" onclick="window.__act('about')">
+          ${icon('folder', 15)} <span>About this research</span>
+        </button>
+        <button class="drawer-link" onclick="window.__act('aboutfeedback')">
+          ${icon('fwd', 15)} <span>Send feedback</span>
+        </button>
+        <div class="drawer-foot">
+          <button class="drawer-link small" onclick="window.__act('theme')">
+            ${icon(currentTheme() === 'dark' ? 'sun' : 'moon', 15)}
+            <span>${currentTheme() === 'dark' ? 'Light mode' : 'Dark mode'}</span>
+          </button>
+        </div>
+      </nav>`;
+  }
+
+  /* =========================================================================
+     ABOUT PAGE  (full screen)
+
+     Everything factual here describes the study itself and is safe to state.
+     The team is filled in (see the Supervisor/Co-Supervisor/External
+     Supervisor/Researchers facts below and assets/about-team.jpg). Contact
+     routes through the feedback form at the bottom of this page rather than a
+     published email address, so nothing here needs a placeholder any more.
+     ========================================================================= */
+  function viewAbout() {
+    return `<div class="about-page">
+      <div class="about-top">
+        <button class="btn neutral" onclick="window.__act('aboutback')">${icon('back', 16)} Back to the study</button>
+      </div>
+
+      <header class="about-hero">
+        <span class="hero-eyebrow">About this research</span>
+        <h2 class="about-h1">Capillary Refill Time (CRT) Visual Assessment Study</h2>
+        <p class="about-lede">Capillary refill time is one of the fastest bedside checks in medicine - press a nail bed, let go, and count how long the colour takes to come back. It is also one of the most subjective. This study measures precisely how much that judgement varies from one observer to the next.</p>
+      </header>
+
+      <section class="about-sec">
+        <h3>What we are studying</h3>
+        <p>Two clinicians can watch the very same refill and read two different times. That disagreement matters, because capillary refill feeds into decisions about circulation and shock - and yet "how long is too long" rests on an eye, a stopwatch, and a judgement call made in a second or two.</p>
+        <p>We are measuring that variation directly. Every clip in this study is a real recording with a frame-accurate record of the exact moment pressure was released. When you mark the moment colour returns, your mark can be compared both to other observers' marks and to that ground truth, frame by frame.</p>
+      </section>
+
+      <section class="about-sec">
+        <h3>How the study works</h3>
+        <ol class="about-steps-list">
+          <li><b>You watch a short clip.</b> A nail bed is pressed, then released. The screen flashes green for a moment at the exact instant of release - that is when timing starts.</li>
+          <li><b>You mark the moment colour returns.</b> One button. There is nothing to time yourself and nothing to calculate.</li>
+          <li><b>Clips come to you in sets of ${SET_SIZE}.</b> Nothing to choose, nothing repeated, and you can stop after any set.</li>
+        </ol>
+        <p class="about-quiet">Clips are served least-annotated-first, so every recording in the library collects a comparable number of judgements rather than the first few taking them all.</p>
+      </section>
+
+      <section class="about-sec">
+        <h3>The team</h3>
+        <dl class="about-facts">
+          <div><dt>Supervisor</dt><dd>Prof. Tharmarajah Thiruvaran - Professor, Head, Department of Electrical and Electronic Engineering, Faculty of Engineering, University of Jaffna</dd></div>
+          <div><dt>Co-Supervisor</dt><dd>Dr. Neethan Ratnakumar - Lecturer (On Contract), Department of Mechanical Engineering, Faculty of Engineering, University of Jaffna</dd></div>
+          <div><dt>External Supervisor</dt><dd>Dr. Gayana P. S. Gunaratna - Senior Lecturer (Grade II), Head, Department of Medical Microbiology, Faculty of Medicine, University of Kelaniya</dd></div>
+          <div><dt>Researchers</dt><dd>B.P.H. Liyanage, T.H.V.K. Nilaweera - Undergraduate Researchers, Department of Electrical and Electronic Engineering, Faculty of Engineering, University of Jaffna</dd></div>
+        </dl>
+        <div class="about-photos">
+          <figure class="about-photo wide">
+            <img src="assets/about-team.jpg" alt="The research team: supervisors and researchers" loading="lazy"
+                 onerror="this.closest('.about-photo').classList.add('missing')">
+            <figcaption>The research team</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="about-sec">
+        <h3>Ethics, privacy and your data</h3>
+        <p>This study is conducted internally under the academic supervision of the Supervisor, Co-Supervisor and External Supervisor named above, at the University of Jaffna and the University of Kelaniya. It follows standard ethical practice for non-clinical, non-identifying observational research: participation is voluntary and anonymous, and no patient data is collected or stored.</p>
+        <dl class="about-facts">
+          <div><dt>Contact</dt><dd>Questions or concerns? Use the <a class="about-inline-link" href="#feedback" onclick="window.__act('aboutfeedback'); return false;">feedback form below</a> - it reaches the research team directly.</dd></div>
+        </dl>
+        <ul class="about-bullets">
+          <li><b>No full names.</b> A part of your name is enough - it exists only to group your own responses together so repeated clips are never shown to you twice.</li>
+          <li><b>No patient data.</b> The recordings show a nail bed and nothing that identifies anybody.</li>
+          <li><b>What is stored.</b> The part of your name you enter, your professional role, age band, and the timing of each mark you make.</li>
+          <li><b>Taking part is voluntary.</b> You can stop after any set, and you are never obliged to finish.</li>
+        </ul>
+      </section>
+
+      <section class="about-sec" id="feedback">
+        <h3>Send us feedback</h3>
+        <p>Found something confusing, something broken, or have a thought about the study? Tell us - it comes straight to the research team.</p>
+        ${viewFeedbackForm()}
+      </section>
+
+      <p class="about-credit">This study platform was built by T.H.V.K. Nilaweera and B.P.H. Liyanage.</p>
+
+      <div class="about-bottom">
+        <button class="btn nextvid block" onclick="window.__act('aboutback')">Back to the study ${icon('fwd', 16)}</button>
+      </div>
+    </div>`;
+  }
+
+  function viewFeedbackForm() {
+    if (state.fbSent) {
+      return `<div class="fb-done">
+        <div class="run-tick">${icon('check', 22)}</div>
+        <p><b>Thank you - your feedback has been sent.</b></p>
+        <p class="muted">${state.fbGaveEmail
+          ? 'We have your email address and will get back to you.'
+          : 'You did not leave an email address, so there is nothing to reply to - which is completely fine.'}</p>
+        <button class="btn neutral" onclick="window.__act('fbagain')">Send another</button>
+      </div>`;
+    }
+    return `<form class="fb-form" onsubmit="window.__act('fbsend'); return false;">
+      <div class="field">
+        <label for="fb-msg">Your feedback</label>
+        <textarea id="fb-msg" rows="5" maxlength="4000" required
+                  placeholder="What did you notice? What could be clearer?"
+                  oninput="window.__formInput('fbText', this.value)">${esc(state.fbText)}</textarea>
+      </div>
+      <div class="field">
+        <label for="fb-email">Your email <span class="opt">- optional</span></label>
+        <input id="fb-email" type="email" maxlength="120" autocomplete="email"
+               placeholder="only if you would like a reply"
+               value="${esc(state.fbEmail)}"
+               oninput="window.__formInput('fbEmail', this.value)">
+        <span class="field-hint">Leave this blank if you don't want a response - your feedback still reaches us.</span>
+      </div>
+      <button class="btn block" type="submit" ${state.fbSending ? 'disabled' : ''}>
+        ${state.fbSending ? 'Sending…' : 'Send feedback'}
+      </button>
+      ${state.fbErr ? `<div class="err">${esc(state.fbErr)}
+        <a href="${esc(mailtoFallback())}">Send it by email instead</a></div>` : ''}
+    </form>`;
+  }
+
+  /* =========================================================================
+     FIRST-RUN ONBOARDING
+     A 3-page "Next / Next / Start" walkthrough shown once per browser, right
+     after each participant's first sign-in (gated per name, so everyone who
+     as INTRO_KEY for the login typing animation). Skippable at any point;
+     uses a shared device still gets it). Skippable at any point.
+
+     Two phases: three illustrated cards (Next / Next), then the recorded
+     video demo that auto-plays. Cards explain in words + stills; the video
+     shows the real thing. Both share the same Skip and the same finish.
+     ========================================================================= */
+  const ONBOARD_PAGES = [
+    {
+      eyebrow: 'Step 1 of 3 · Watch',
+      title: 'What each clip shows',
+      body: 'Pressure is held on the nail bed, then released. The frame flashes <b>green</b> at the moment of release, so timing runs from a known point - you are never asked to work a stopwatch yourself.',
+      illo: 'press'
+    },
+    {
+      eyebrow: 'Step 2 of 3 · Respond',
+      title: 'Your reading, as you would call it',
+      body: 'Mark the instant you judge the colour to have returned, exactly as you would at the bedside. Press <b>Mark colour change</b>, then <b>Save &amp; Next</b>. Nothing is scored against you - the differences between clinicians are the finding.',
+      illo: 'mark'
+    },
+    {
+      eyebrow: 'Step 3 of 3 · Begin',
+      title: 'The clips come to you',
+      body: `Clips arrive one after another in sets of <b>${SET_SIZE}</b> - nothing to choose, nothing repeated, everything saved as you go. Stop after any set; a short run is genuinely useful. If a clip will not play, press <b>Skip clip</b>.`,
+      illo: 'pick'
+    }
+  ];
+
+  /* Each card is illustrated with real frames of a study recording rather than
+     a drawing, so it shows exactly what the clip will look like. The green
+     frame is the same 3-frame, 50%-green release flash studio.py burns in. */
+  const OB_SHOT = {
+    press:   { src: 'assets/crt-press.jpg?v=14',   alt: 'A glass piece pressing down on the nail bed, arrows showing the pressure' },
+    release: { src: 'assets/crt-release.jpg?v=14', alt: 'The moment of release, the frame flashing green' },
+    refill:  { src: 'assets/crt-refill.jpg?v=14',  alt: 'The nail bed a moment later, its colour returned' }
+  };
+  const shot = (k, cap) => `<figure class="ob-shot">
+      <img src="${OB_SHOT[k].src}" alt="${OB_SHOT[k].alt}" width="384" height="384"
+           loading="eager" decoding="async">
+      <figcaption>${cap}</figcaption>
+    </figure>`;
+  const obArrow = `<span class="ob-arrow" aria-hidden="true">${icon('fwd', 15)}</span>`;
+
+  function onboardIllo(kind) {
+    if (kind === 'press') {
+      return `<div class="ob-scene ob-scene-press">
+        ${shot('press', 'Pressure held')}${obArrow}
+        ${shot('release', 'Released - green flash')}${obArrow}
+        ${shot('refill', 'Colour returns')}
+      </div>`;
+    }
+    if (kind === 'mark') {
+      return `<div class="ob-scene ob-scene-mark">
+        ${shot('release', 'Green flash')}${obArrow}${shot('refill', 'Mark here')}
+        <div class="ob-mark-side">
+          <div class="ob-mini-mark">${icon('dot', 11)} Mark<span class="ob-ripple"></span></div>
+          <div class="ob-mini-result">0.86s marked</div>
+        </div>
+      </div>`;
+    }
+    const dots = Array.from({ length: SET_SIZE },
+      (_, i) => `<span style="animation-delay:${(i * 0.26).toFixed(2)}s"></span>`).join('');
+    const strip = [1, 2, 3].map(n =>
+      `<img src="assets/crt-thumb${n}.jpg?v=14" alt="" width="192" height="192" loading="lazy" decoding="async">`
+    ).join('') + `<span class="ob-strip-more" aria-hidden="true">&hellip;</span>`
+      + `<img src="assets/crt-thumb4.jpg?v=14" alt="" width="192" height="192" loading="lazy" decoding="async">`;
+    return `<div class="ob-scene ob-scene-pick">
+      <div class="ob-set-pill">${icon('dot', 10)} one set &middot; ${SET_SIZE} clips</div>
+      <div class="ob-set-dots">${dots}</div>
+      <div class="ob-strip">${strip}</div>
+    </div>`;
+  }
+
+  /* Phase 1: the three cards. The last card's Next hands over to the video. */
+  function viewOnboardingCards() {
+    const page = Math.max(0, Math.min(ONBOARD_PAGES.length - 1, state.cardPage || 0));
+    const p = ONBOARD_PAGES[page];
+    const isLast = page === ONBOARD_PAGES.length - 1;
+    const dots = ONBOARD_PAGES.map((_, i) =>
+      `<button class="ob-dot ${i === page ? 'active' : ''}" aria-label="Go to step ${i + 1}"
+         aria-current="${i === page ? 'true' : 'false'}" onclick="window.__act('cardgoto',${i})"></button>`
+    ).join('');
+    return `<div class="onboard-layout">
+      <div class="card onboard-card">
+        <div class="ob-top">
+          <span class="ob-eyebrow">${p.eyebrow}</span>
+          <button class="ob-skip" onclick="window.__act('onboardskip')">${state.onboardReplay ? 'Close' : 'Skip'}</button>
+        </div>
+        <div class="ob-illo-wrap">${onboardIllo(p.illo)}</div>
+        <h2 class="ob-title">${p.title}</h2>
+        <p class="ob-body">${p.body}</p>
+        <div class="ob-dots">${dots}</div>
+        <div class="ob-nav">
+          <button class="btn neutral" onclick="window.__act('cardback')" ${page === 0 ? 'disabled' : ''}>${icon('back', 16)} Back</button>
+          <button class="btn ob-primary" onclick="window.__act('cardnext')">${isLast ? 'Watch the demo' : 'Next'} ${icon('fwd', 16)}</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  /* The walkthrough IS the recorded demo. It plays, stopping itself at each
+     of these points (seconds) so the caption burned into that part of the
+     footage can be read; Next resumes to the following one. The last stop is
+     the end of the video, where Next becomes "Done". Pulled out as data so
+     re-cutting the video only means editing this one line. */
+  const VIDEO_STOPS = [4, 8, 14, 21, 24, 33];
+
+  /* Where Back/Next sit ON the picture at each stop - INSIDE that stop's
+     green caption box, tucked into the clear strip under its last line of
+     text. Measured off the real frames (the green rectangle's bounds and
+     where its text ends), then inset a little from the box's bottom-right
+     corner. Percentages of the frame, because .ob-stage is cut to the
+     video's exact 16:9, so they land on the same spot at any screen size.
+
+        stop   green box            text ends   clear strip
+        0:04   x 67.4-97.6 y 44.2-69.8   60.4%      9.4%
+        0:08   x 67.4-97.6 y 44.2-69.8   64.3%      5.4%
+        0:14   x 67.0-98.0 y 40.6-73.4   62.0%     11.4%
+        0:21   x 67.0-98.0 y 40.6-73.4   57.5%     15.9%
+        0:24   x 34.8-66.2 y  1.2-32.4   22.0%     10.4%
+        0:33   x 35.5-65.8 y  1.7-29.5   17.0%     12.5%          */
+  const STOP_BTN = [
+    { right: 3.6, bottom: 31.4 },   // 0:04
+    { right: 3.6, bottom: 31.4 },   // 0:08
+    { right: 3.2, bottom: 27.8 },   // 0:14
+    { right: 3.2, bottom: 27.8 },   // 0:21
+    { right: 35.0, bottom: 68.8 },  // 0:24
+    { right: 35.4, bottom: 71.7 }   // 0:33
+  ];
+  const stopBtnStyle = i => Object.entries(STOP_BTN[i] || STOP_BTN[0])
+    .map(([k, v]) => `${k}:${v}%`).join(';');
+  const obSegStart = i => (i <= 0 ? 0 : VIDEO_STOPS[i - 1]);
+  const obLastStep = () => VIDEO_STOPS.length - 1;
+
+  const prefersReducedMotion = () =>
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Step 1's demo: a real, landscape-shot recording of the test, rather than
+     a synthetic animation, so a first-timer watches the actual thing happen.
+     A narrow phone held upright can't show landscape footage at any useful
+     size, so on that one screen shape we show a "rotate your device" prompt
+     instead (CSS-only, see .rotate-prompt) - everything else (tablets,
+     laptops, a phone already turned sideways) just plays the video. */
+  function onboardVideoHtml() {
+    return `<video id="obDemoVideo" class="ob-video" src="assets/intro-demo.mp4"
+             muted playsinline preload="auto"
+             aria-label="A recorded walkthrough of the app: playing a clip, the green release flash, stepping frames, marking the colour change and saving."
+             onerror="window.__obVideoFailed()"></video>
+      <div class="ob-loading"><span class="spin"></span> Loading the demo…</div>`;
+  }
+
+  /* ---------- demo playback ----------
+     Drives the video between stops. Everything here updates ONLY the little
+     nav strip (renderObControls) - never a full render(), which would rebuild
+     the <video> and lose its position, exactly like the player's mark panel. */
+  const obVideo = () => document.getElementById('obDemoVideo');
+
+  const obPhone = () => window.matchMedia('(max-width: 640px), (max-height: 640px)').matches;
+  const obPortraitPhone = () => window.matchMedia('(max-width: 640px) and (orientation: portrait)').matches;
+
+  /* On a phone the demo takes over the screen: go fullscreen (which is the
+     only way to drop the browser's own address bar), and ask the OS to lock
+     to landscape. Both are best-effort - fullscreen needs a user gesture (the
+     "How it works" tap provides one) and orientation lock only exists on some
+     browsers (Android yes, iOS no). Where the lock isn't available the CSS
+     below rotates the picture into landscape instead, so it is landscape
+     either way. Never touched on tablets or laptops. */
+  function obEnterImmersive() {
+    if (!obPhone()) return;
+    // Fullscreen the PAGE ROOT, not .ob-full - the browser's :fullscreen UA
+    // styles force the fullscreen element to fill the screen with transform
+    // reset, which would undo the rotate-to-landscape below. The root filling
+    // the screen still drops the address bar just the same.
+    const el = document.documentElement;
+    if (el && !document.fullscreenElement) {
+      const rq = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (rq) { try { const r = rq.call(el); if (r && r.catch) r.catch(() => {}); } catch {} }
+    }
+    const so = window.screen && screen.orientation;
+    if (so && so.lock) { try { const r = so.lock('landscape'); if (r && r.catch) r.catch(() => {}); } catch {} }
+  }
+  function obExitImmersive() {
+    const so = window.screen && screen.orientation;
+    if (so && so.unlock) { try { so.unlock(); } catch {} }
+    if (document.fullscreenElement) {
+      const ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (ex) { try { const r = ex.call(document); if (r && r.catch) r.catch(() => {}); } catch {} }
+    }
+  }
+
+  /* A phone held upright can't show landscape footage, so for the first two
+     seconds it shows a "turn your phone sideways" card instead of waiting
+     indefinitely for the sensor. After that the demo plays regardless -
+     rotated into landscape by CSS if the phone is still upright - so it is
+     never blocked on the person actually turning the device. Shown at most
+     once per open (guarded on the freshly-rendered .ob-full element). */
+  let obRotateTimer = null;
+  function obMaybeShowRotate() {
+    const full = document.querySelector('.ob-full');
+    if (!full || full.__rotateHandled) return;
+    full.__rotateHandled = true;
+    if (!obPortraitPhone()) return;
+    full.classList.add('rotate-intro');
+    clearTimeout(obRotateTimer);
+    obRotateTimer = setTimeout(() => {
+      document.querySelector('.ob-full')?.classList.remove('rotate-intro');
+      obMaybePlay();
+    }, 2000);
+  }
+
+  /* Polls the clock every animation frame while the demo runs, so it stops
+     within a frame or two of the wanted moment instead of up to a quarter
+     second late. Cancelled the moment it parks or the video pauses. */
+  let obRaf = null;
+  function obStopWatch() {
+    if (obRaf) { cancelAnimationFrame(obRaf); obRaf = null; }
+  }
+  function obStartWatch() {
+    obStopWatch();
+    const tick = () => {
+      obRaf = null;
+      const v = obVideo();
+      if (!v || v.paused || state.obAtStop) return;
+      const target = VIDEO_STOPS[state.onboardPage];
+      if (target != null && v.currentTime >= target) return obPark(target);
+      obRaf = requestAnimationFrame(tick);
+    };
+    obRaf = requestAnimationFrame(tick);
+  }
+
+  /* Attaches the stop-watcher once per <video> element and starts the first
+     segment when it's actually watchable (landscape, or a tablet/laptop -
+     never narrow-and-upright at once). Reduced motion waits for Next
+     instead of auto-playing. Re-run on resize so turning the phone
+     mid-prompt starts it without reopening the walkthrough. */
+  function syncOnboardVideo() {
+    const v = obVideo();
+    if (!v) return;
+    if (!v.__obWired) {
+      v.__obWired = true;
+      // Watched frame-by-frame rather than with `timeupdate`, which only
+      // fires about four times a second - a quarter-second of overshoot is
+      // enough to slide past a caption into the start of the next one.
+      v.addEventListener('play', obStartWatch);
+      v.addEventListener('pause', obStopWatch);
+      // The final stop sits on the last frame; if playback runs out first,
+      // park there anyway rather than leaving the button stuck on "Next".
+      v.addEventListener('ended', () => obPark(null));
+      /* Nothing starts until the browser says it has buffered enough to run
+         to the end without pausing (readyState 4 / canplaythrough) - the
+         demo stalling halfway through a caption is worse than waiting a
+         moment for it. The timer is a backstop: on a connection too slow to
+         ever promise that, start anyway rather than hang on a spinner. */
+      const ready = () => {
+        clearTimeout(v.__obWait);
+        document.querySelector('.ob-stage')?.classList.remove('loading');
+        // Buffering gave up and there is still nothing playable - fall back
+        // to the stepper so nobody is stranded on a spinner.
+        if (v.readyState < 3) return obFail();
+        obMaybePlay();
+      };
+      if (v.readyState >= 4) ready();
+      else {
+        v.addEventListener('canplaythrough', ready, { once: true });
+        v.__obWait = setTimeout(ready, 8000);
+      }
+    }
+    obMaybePlay();
+  }
+  function obMaybePlay() {
+    const v = obVideo();
+    if (!v || state.obBroken) return;
+    if (prefersReducedMotion()) { v.pause(); return; }
+    if (state.obAtStop) return;
+    // Held during the 2s "turn your phone" card, and while still buffering.
+    if (document.querySelector('.ob-full')?.classList.contains('rotate-intro')) { v.pause(); return; }
+    if (document.querySelector('.ob-stage')?.classList.contains('loading')) return;
+    v.play().catch(() => {});
+  }
+
+  /* The demo can't play (file missing, codec unsupported, connection gave
+     up). Rather than leave someone staring at a frozen frame with no way
+     on, show the placeholder and keep the stepper permanently available so
+     Next still walks the steps and still reaches Start / Back to clip. */
+  function obFail() {
+    if (state.obBroken) return;
+    state.obBroken = true;
+    const stage = document.querySelector('.ob-stage');
+    if (stage) { stage.classList.add('missing'); stage.classList.remove('loading'); }
+    state.obAtStop = true;
+    renderObControls();
+  }
+  window.__obVideoFailed = obFail;
+  window.addEventListener('resize', syncOnboardVideo);
+  window.addEventListener('orientationchange', syncOnboardVideo);
+
+  /* Seeking needs the host to answer byte-range requests. GitHub Pages does,
+     but a host that doesn't answers a seek by snapping back to 0 - which
+     would throw the viewer to the start of the demo mid-walkthrough. So
+     every seek is optional: skipped when it isn't supported, and skipped
+     when we're already close enough to matter. Going forwards never needs
+     one (a segment starts exactly where the previous stop paused), so the
+     normal Next-Next-Next path works either way. */
+  function obSeek(v, to) {
+    if (!v || to == null || !isFinite(to)) return;
+    if (Math.abs(v.currentTime - to) <= 0.25) return;
+    let seekable = false;
+    try { seekable = v.seekable && v.seekable.length > 0 && v.seekable.end(0) > 1; } catch {}
+    if (!seekable) return;
+    try { v.currentTime = to; } catch {}
+  }
+
+  // Stop and settle on a caption.
+  function obPark(atTime) {
+    const v = obVideo();
+    if (!v) return;
+    v.pause();
+    obSeek(v, atTime);
+    state.obAtStop = true;
+    renderObControls();
+  }
+  // Play the segment that ends at VIDEO_STOPS[i].
+  function obPlaySegment(i) {
+    const v = obVideo();
+    state.onboardPage = Math.max(0, Math.min(obLastStep(), i));
+    // With no playable video there is nothing to wait for, so stay parked -
+    // Next keeps working as a plain step-through.
+    state.obAtStop = !!state.obBroken;
+    if (!v) return renderObControls();
+    obSeek(v, obSegStart(state.onboardPage));
+    renderObControls();
+    obMaybePlay();
+  }
+
+  /* Only ever acts when the demo is actually parked on a caption. A second
+     press (double-tap, held key) lands while it is already playing again
+     and is ignored, so playback can't be stuttered into pause/play/pause. */
+  function obNext() {
+    if (!state.obAtStop) return;
+    if (state.onboardPage >= obLastStep()) return finishOnboarding();
+    obPlaySegment(state.onboardPage + 1);
+  }
+  function obBack() {
+    if (!state.obAtStop) return;
+    if (state.onboardPage <= 0) {
+      // On a "How it works" replay there are no cards to go back to, so the
+      // first stop is the start - nothing to do. On first run, Back from the
+      // very first video stop returns to the last card.
+      if (state.onboardReplay) return;
+      obExitImmersive();
+      state.obPhase = 'cards';
+      state.cardPage = ONBOARD_PAGES.length - 1;
+      state.obImmersiveTried = false;
       return render();
     }
+    obPlaySegment(state.onboardPage - 1);
+  }
+
+  /* The nav strip: step counter, dots and the Back/Next buttons. Re-rendered
+     on its own so the video underneath keeps playing untouched. */
+  function obControlsHtml() {
+    const i = Math.max(0, Math.min(obLastStep(), state.onboardPage || 0));
+    const isLast = i === obLastStep();
+    const replay = state.onboardReplay;
+    // First-run ends on "Start" (into the first clip); a replay ends on
+    // "Back to clip" (returns to the clip they paused on).
+    const doneLabel = replay ? 'Back to clip' : 'Start';
+    const doneIcon = replay ? 'fwd' : 'check';
+    // While the demo is running there are no buttons at all - they appear
+    // only once it has stopped on a caption. That also means a press can't
+    // be repeated: the button is gone the instant it's used, and disables
+    // itself on the way out so a double-tap can't fire twice.
+    const actions = state.obAtStop ? `
+      <div class="ob-actions" style="${stopBtnStyle(i)}">
+        <button class="ob-btn back" onclick="window.__act('onboardback')"
+                ${i === 0 && replay ? 'disabled' : ''}
+                aria-label="${i === 0 ? (replay ? 'Back' : 'Back to the cards') : 'Previous step'}">${icon('back', 15)}</button>
+        <button class="ob-btn ob-primary waiting"
+                onclick="this.disabled=true;this.classList.remove('waiting');window.__act('onboardnext')">
+          ${isLast ? `${doneLabel} ${icon(doneIcon, 15)}` : `Next ${icon('fwd', 15)}`}
+        </button>
+      </div>` : '';
+    return `<span class="ob-step" id="obEyebrow">Step ${i + 1} of ${VIDEO_STOPS.length}</span>
+      <button class="ob-skip" onclick="window.__act('onboardskip')">${replay ? 'Close' : 'Skip'}</button>
+      ${actions}`;
+  }
+  function renderObControls() {
+    const el = document.getElementById('obControls');
+    if (el) el.innerHTML = obControlsHtml();
+  }
+
+  /* Full-screen: the recording IS the screen. .ob-stage is cut to the
+     video's exact 16:9 and sized to whichever of width/height runs out
+     first, so the picture is as big as the device allows and every overlay
+     percentage lands on the same spot of the footage at any size. */
+  function viewOnboardingVideo() {
+    return `<div class="ob-full">
+      <div class="ob-stage loading">
+        ${onboardVideoHtml()}
+        <div class="ob-overlay" id="obControls">${obControlsHtml()}</div>
+      </div>
+      <div class="rotate-prompt" role="status">
+        ${icon('retry', 34)}
+        <p>Turn your phone sideways</p>
+        <span class="rotate-sub">the demo plays in landscape</span>
+      </div>
+    </div>`;
+  }
+
+  // Phase 1 = cards, phase 2 = the auto-playing video demo.
+  function viewOnboarding() {
+    return state.obPhase === 'video' ? viewOnboardingVideo() : viewOnboardingCards();
+  }
+
+  /* ---------- between-clip screens ----------
+     The participant never picks anything: they sign in, watch, mark, and the
+     app decides what comes next. These are the only pauses in that run. */
+  function viewLoading() {
+    return `<div class="card centred-card">
+      <div class="vid-loading static"><span class="spin"></span> Preparing your clips…</div>
+    </div>`;
+  }
+
+  function viewSetDone() {
+    const left = Math.max(0, state.queue.length - state.qIndex);
+    const doneTotal = state.qIndex;
+    return `<div class="card centred-card run-done">
+      <div class="run-tick">${icon('check', 26)}</div>
+      <h2>Set ${setNumber() - 1} complete</h2>
+      <p class="muted">That's <b>${doneTotal}</b> clip${doneTotal === 1 ? '' : 's'} marked. Thank you - your marks are saved.</p>
+      <p class="muted small-note">${left} clip${left === 1 ? '' : 's'} still waiting, whenever you have time.</p>
+      <button class="btn nextvid block" onclick="window.__act('nextset')">Continue with the next ${Math.min(SET_SIZE, left)} ${icon('fwd', 16)}</button>
+      <button class="btn neutral block" onclick="window.__act('logout')">Finish for now</button>
+    </div>`;
+  }
+
+  /* An empty library is NOT a finished run. Both used to land on "All done",
+     which told a participant they had marked every clip when in fact nothing
+     had loaded - and gave them no way to try again. */
+  function viewLibraryUnavailable() {
+    return `<div class="card centred-card run-done">
+      <h2>The clips aren’t loading</h2>
+      <p class="muted">${esc(state.libraryError || 'No clips are available right now.')}</p>
+      <p class="muted small-note">Nothing you have already marked is lost - it is saved and will be sent as soon as the connection is back.</p>
+      <button class="btn nextvid block" onclick="window.__act('retrylibrary')">${icon('retry', 16)} Try again</button>
+      <button class="btn neutral block" onclick="window.__act('logout')">Sign out</button>
+    </div>`;
+  }
+
+  function viewFinished() {
+    return `<div class="card centred-card run-done">
+      <div class="run-tick">${icon('check', 26)}</div>
+      <h2>All done - thank you</h2>
+      <p class="muted">You've marked every clip available to you. Nothing is repeated, so there's nothing further to watch right now.</p>
+      <button class="btn neutral block" onclick="window.__act('logout')">Sign out</button>
+    </div>`;
+  }
+
+  function viewPaused() {
+    const left = Math.max(0, state.queue.length - state.qIndex);
+    return `<div class="card centred-card run-done">
+      <h2>Paused</h2>
+      <p class="muted">${state.qIndex} clip${state.qIndex === 1 ? '' : 's'} marked so far · ${left} left.</p>
+      <button class="btn nextvid block" onclick="window.__act('resume')">Back to the clip ${icon('fwd', 16)}</button>
+      <button class="btn neutral block" onclick="window.__act('logout')">Finish for now</button>
+    </div>`;
+  }
+
+  /* ---------- per-viewer watermark ----------
+     Traceability, not prevention: nothing in a browser can stop a screenshot
+     or a screen recording, but a leaked capture carries the account it came
+     from. Sits INSIDE the picture, styled like a burned-in camera caption, so
+     a crop of just the video still carries it. Kept to the corners at low
+     opacity on purpose - this is a colour perception study, so the nail bed in
+     the middle of the frame must stay completely unobstructed.
+
+     Two different tags in two different corner-pairs: WHO is watching
+     (top-left/bottom-right) and WHICH clip this is (top-right/bottom-left -
+     collection + title, the same names studio.py organizes uploads by). A
+     participant's Flag/Skip report already emails the clip's id; this puts
+     the same identity ON the picture itself, so a screenshot of a broken
+     clip is enough on its own to go find and replace the right file. */
+  function watermarkHtml() {
+    if (!state.user) return '';
+    const who = `${state.user.name} · ${state.user.status}`;
+    const when = new Date().toISOString().slice(0, 10);
+    const whoTag = esc(`${who} · ${when}`);
+    const v = currentClip();
+    const clipTag = v ? esc(`${v.collectionName || ''} · ${v.title || ''}`.replace(/^ · | · $/, '')) : '';
+    return `<div class="wmark" id="wmark" aria-hidden="true">
+      <span class="wm tl">${whoTag}</span>
+      <span class="wm br">${whoTag}</span>
+      <span class="wm tr">${clipTag}</span>
+      <span class="wm bl">${clipTag}</span>
+    </div>`;
+  }
+
+  /* The video is object-fit:contain, so the picture rarely fills its box -
+     there are empty margins either side. Left alone the watermark would float
+     in that empty area instead of on the footage (and would be cropped off
+     entirely in a screenshot of just the video). This measures the rendered
+     picture and pins the overlay to exactly that rectangle. */
+  function fitWatermark() {
+    const vid = document.getElementById('vid');
+    const wm = document.getElementById('wmark');
+    if (!vid || !wm) return;
+    const W = vid.clientWidth, H = vid.clientHeight;
+    const vw = vid.videoWidth, vh = vid.videoHeight;
+    if (!W || !H || !vw || !vh) return;
+    const scale = Math.min(W / vw, H / vh);      // object-fit: contain
+    const w = vw * scale, h = vh * scale;
+    wm.style.left = ((W - w) / 2) + 'px';
+    wm.style.top = ((H - h) / 2) + 'px';
+    wm.style.width = w + 'px';
+    wm.style.height = h + 'px';
+  }
+
+  function viewPlayer() {
+    const v = currentClip();
+    if (!v) return `<div class="card muted">Loading clip…</div>`;
+    const fps = Number(v.fps) || 30;
+    const doneHere = setDone();          // finished so far in this run of 10
+    const total = setTotal();
+    const isLastOfSet = doneHere + 1 >= total;
+    const pct = Math.round((doneHere / total) * 100);
+    // Already fully downloaded (a prefetch got here first)? Play straight
+    // from that local copy. Otherwise leave src OUT of the tag entirely -
+    // not src="" - an empty src attribute makes some browsers try to load
+    // the page itself as a video. attachVideoEvents() fills the real src in
+    // once the download resolves (or falls back to v.url on failure).
+    const cachedSrc = clipBlobCache.get(clipKey(v));
+
+    /* The counter is the whole progress story now: no collections, no clip
+       list - just "how far through this run am I". */
+    return `<div class="page-head run-head">
+        <div class="player-title">
+          <button class="btn neutral player-back" title="Pause and see your progress"
+                  onclick="window.__act('pause')">${icon('back', 16)} Pause</button>
+          <h2>Clip ${doneHere + 1} of ${total}</h2>
+        </div>
+        <div class="run-head-right">
+          <button class="btn neutral small howto-top" title="Watch a quick demo of how this works"
+                  onclick="window.__act('howto')" aria-label="How it works">${icon('help', 15)}<span class="howto-label"> How it works</span></button>
+          <span class="progress-pill">${doneHere} of ${total} done${setNumber() > 1 ? ` · set ${setNumber()}` : ''}</span>
+        </div>
+      </div>
+      <div class="run-bar" aria-hidden="true"><span style="width:${pct}%"></span></div>
+      <div class="player-layout">
+        <div class="video-panel">
+          <div class="vid-stage">
+            <video id="vid" ${cachedSrc ? `src="${esc(cachedSrc)}"` : ''} playsinline preload="auto"
+                   disablepictureinpicture controlslist="nodownload noremoteplayback"
+                   oncontextmenu="return false" draggable="false"
+                   onclick="window.__act('playpause')"></video>
+            <div class="vid-loading" id="vidLoading"><span class="spin"></span>
+              <span id="vidLoadingText">${cachedSrc ? 'Buffering clip…' : 'Loading clip…'}</span></div>
+            ${watermarkHtml()}
+          </div>
+          <div class="scrub-row">
+            <button class="mini-play" id="miniPlay" title="Play / Pause (Space)"
+                    onclick="window.__act('playpause')">▶</button>
+            <div class="scrub-wrap">
+              <input type="range" id="scrub" class="scrub" min="0" max="1000" value="0" step="1"
+                     oninput="window.__scrub(this.value)" title="Scrub through the clip">
+              <div class="stamp-tick" id="stampTick" hidden title="Pressure released (CRT = 0)"></div>
+            </div>
+          </div>
+        </div>
+        <div class="control-panel">
+          <div class="readout">
+            <div class="clock">
+              <span class="lbl">${v.stampFrame != null ? 'Time from pressure release' : 'Video time'}</span>
+              <span class="val" id="clock">00:00.00</span>
+              <span class="frame" id="frame">${v.stampFrame != null ? `release frame ${v.stampFrame}` : `frame 0 · ${fps} fps`}</span>
+            </div>
+            <button class="mark-btn" id="markBtn" onclick="window.__act('mark')">${icon('dot', 13)} Mark colour change <kbd>M</kbd></button>
+          </div>
+          <button class="btn nextvid block" id="nextVidBtn"
+                  title="Saves your mark, then moves on (N)"
+                  onclick="window.__act('submit')">${isLastOfSet ? `Save &amp; finish set ${icon('check', 16)}` : `Save &amp; Next clip ${icon('fwd', 16)}`}</button>
+          <div id="markPanel">${markPanelHtml()}</div>
+          <div class="nav-row">
+            <button class="btn neutral" onclick="window.__act('restart')">${icon('retry', 16)} Restart clip</button>
+            <button class="btn neutral" title="This clip won't play? Move on without saving a mark"
+                    onclick="window.__act('skip')">Skip clip ${icon('fwd', 16)}</button>
+          </div>
+          <div id="flagPanel" class="flag-row">${flagPanelHtml()}</div>
+          <div class="shortcuts">
+            <span><kbd>Space</kbd> play / pause</span>
+            <span><kbd>←</kbd><kbd>→</kbd> step 1 frame</span>
+            <span><kbd>M</kbd> mark</span>
+            <span><kbd>N</kbd> save &amp; next</span>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* The mark panel is re-rendered ON ITS OWN so that marking/saving never
+     rebuilds the <video> element (which would restart buffering). */
+  function markPanelHtml() {
+    const v = currentClip();
+    if (!v) return '';
+    const fps = Number(v.fps) || 30;
+    const crt = crtAt(v, state.marked);
+    const mf = state.marked != null ? frameInFile(v, state.marked) : null;
+    const body = state.marked != null
+      ? `<div class="marked">
+           <div class="headline">${crt != null ? 'Capillary refill time' : 'Colour change marked at'}</div>
+           <div><span class="mt">${crt != null ? Math.max(0, crt).toFixed(2) + ' s' : fmt(state.marked)}</span></div>
+           <div class="meta">${crt != null
+              ? `frame ${mf} − release frame ${v.stampFrame} · ${v.realFps.toFixed(2)} fps`
+              : `${state.marked.toFixed(3)} s · frame ${frameOf(state.marked, fps)}`}</div>
+           <div class="actions">
+             <button class="btn ghost small" onclick="window.__act('remark')">${icon('retry', 15)} Re-mark</button>
+           </div>
+         </div>`
+      : '';
+    return body
+      + (state.msg ? `<div class="ok">${esc(state.msg)}</div>` : '')
+      + (state.err ? `<div class="err">${esc(state.err)}</div>` : '');
+  }
+  function renderMarkPanel() {
+    const el = document.getElementById('markPanel');
+    if (el) el.innerHTML = markPanelHtml();
+  }
+
+  /* "Flag a problem with this clip" - rendered and updated the same safe
+     way as markPanel (touches only its own <div>, never the <video>). */
+  function flagPanelHtml() {
+    const v = currentClip();
+    if (!v) return '';
+    const key = clipKey(v);
+    const flagged = state.flaggedClips.has(key);
+    return `<button class="btn ghost small flag-btn" ${flagged ? 'disabled' : ''}
+              onclick="window.__act('flagclip')">
+      ${icon('flag', 14)} ${flagged ? 'Problem reported - thank you' : "Flag a problem with this clip"}
+    </button>`;
+  }
+  function renderFlagPanel() {
+    const el = document.getElementById('flagPanel');
+    if (el) el.innerHTML = flagPanelHtml();
+  }
+
+  /* ---------- live clock + transport ---------- */
+  let clockTimer = null;
+  function playerCtx() {
+    const v = currentClip();
+    return { vid: document.getElementById('vid'), fps: Number(v?.fps) || 30 };
+  }
+  let scrubbing = false;
+  // Current video object (for stamp/CRT lookups).
+  function currentVideo() { return currentClip(); }
+  // Frame in the FILE at video-time t (the encoded/file fps).
+  function frameInFile(v, t) {
+    const ff = (v && v.fps) || 30;
+    return Math.round(t * ff);
+  }
+  // Real capillary refill time at video-time t: (frame − stampFrame) / realFps.
+  // The stamp lives in the recording's timeline, bridged to the file by frame #.
+  function crtAt(v, t) {
+    if (!v || v.stampFrame == null || !v.fps || !v.realFps) return null;
+    return (frameInFile(v, t) - v.stampFrame) / v.realFps;
+  }
+  function updateClockNow() {
+    const { vid, fps } = playerCtx();
+    if (!vid) return;
+    const v = currentVideo();
+    const c = document.getElementById('clock');
+    const f = document.getElementById('frame');
+    const pp = document.getElementById('playpause');
+    const sc = document.getElementById('scrub');
+    const t = vid.currentTime;
+    const crt = crtAt(v, t);
+    if (crt != null) {
+      // Stamped clip: count time from the pressure release only (never negative).
+      if (c) c.textContent = fmt(Math.max(0, crt));
+      const cf = frameInFile(v, t);
+      if (f) f.textContent = crt < 0
+        ? `before release · frame ${cf} of ${v.stampFrame}`
+        : `frame ${cf} · release frame ${v.stampFrame} · ${v.realFps.toFixed(1)} fps`;
+    } else {
+      if (c) c.textContent = fmt(t);
+      if (f) f.textContent = `frame ${frameOf(t, fps)} · ${fps} fps`;
+    }
+    const icon = vid.paused ? '▶' : '⏸';
+    if (pp) pp.textContent = icon;
+    const mp = document.getElementById('miniPlay');
+    if (mp) mp.textContent = icon;
+    if (sc && !scrubbing && isFinite(vid.duration) && vid.duration > 0) {
+      sc.value = String(Math.round((t / vid.duration) * 1000));
+    }
+  }
+  function startClock() {
+    stopClock();
+    clockTimer = setInterval(updateClockNow, 40);
+    updateClockNow();
+  }
+  function stopClock() {
+    if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+  }
+
+  /* Scrub bar - seeks while paused so stepping stays frame-accurate. */
+  window.__scrub = function(val) {
+    const { vid } = playerCtx();
+    if (!vid || !isFinite(vid.duration)) return;
+    scrubbing = true;
+    vid.currentTime = (Number(val) / 1000) * vid.duration;
+    updateClockNow();
+    clearTimeout(window.__scrubT);
+    window.__scrubT = setTimeout(() => { scrubbing = false; }, 250);
   };
 
+  // Place the little marker on the scrub bar at the release (stamp) point.
+  function positionStampTick(vid, v) {
+    const tick = document.getElementById('stampTick');
+    if (!tick) return;
+    if (!v || v.releaseFileTime == null || !isFinite(vid.duration) || vid.duration <= 0) { tick.hidden = true; return; }
+    tick.style.left = Math.max(0, Math.min(1, v.releaseFileTime / vid.duration)) * 100 + '%';
+    tick.hidden = false;
+  }
+
+  /* ---------- buffering: hold the UI until the clip can play through ----------
+     Marking must never be possible on a half-loaded clip, and the video element
+     is never rebuilt mid-session, so this runs once per loaded clip. */
+  function setReady(ready) {
+    const overlay = document.getElementById('vidLoading');
+    const markBtn = document.getElementById('markBtn');
+    if (overlay) overlay.style.display = ready ? 'none' : '';
+    if (markBtn) markBtn.disabled = !ready;
+    document.querySelectorAll('.transport .tbtn').forEach(b => { b.disabled = !ready; });
+  }
+  function attachVideoEvents() {
+    const vid = document.getElementById('vid');
+    if (!vid) return;
+    // Keep the chosen slow-mo across clips. load() resets playbackRate to 1,
+    // so (re)apply it once metadata is ready, not just now.
+    const applySpeed = () => { vid.playbackRate = state.speed || 1; };
+    applySpeed();
+    const v0 = currentVideo();
+    // Clips always start at the BEGINNING (so the press itself is visible);
+    // the release is shown as a red dot on the scrub bar instead.
+    const onMeta = () => {
+      applySpeed();
+      // Size the video box to the clip's real aspect ratio (no wasted width).
+      if (vid.videoWidth && vid.videoHeight) {
+        const stage = vid.closest('.vid-stage');
+        if (stage) stage.style.setProperty('--vid-ar', vid.videoWidth + ' / ' + vid.videoHeight);
+      }
+      // For stamped clips, derive the ENCODED fps exactly from frame_count and
+      // the real file duration, then place the release at stampFrame / fileFps.
+      if (v0 && v0.stampFrame != null && v0.frameCount && isFinite(vid.duration) && vid.duration > 0) {
+        v0.fps = v0.frameCount / vid.duration;   // fileFps
+        v0.fpsMeasured = true;                    // trust this over passive detection
+        v0.releaseFileTime = v0.stampFrame / v0.fps;
+      }
+      positionStampTick(vid, v0);
+      fitWatermark();          // needs videoWidth/videoHeight, so not before now
+      updateClockNow();
+    };
+    vid.addEventListener('loadedmetadata', onMeta);
+
+    // Robust "ready" handling. The controls unlock as soon as the clip can be
+    // played/seeked, and - crucially - STAY unlocked. A 'waiting' during a
+    // frame-step seek used to disable everything with no event to re-enable it
+    // (while paused, 'playing' never fires), leaving the buffering overlay and
+    // buttons stuck. Now 'waiting' only shows the overlay on the FIRST load.
+    let everReady = false;
+    setReady(false);
+    const markReady = () => {
+      if (!everReady) { everReady = true; applySpeed(); }
+      // A clip that plays clears the run of failures - the ones before it were
+      // individual bad files, not a dropped connection - and proves the
+      // library really does play, so a later "All done" is honest.
+      state.autoSkipStreak = 0;
+      state.everPlayedAClip = true;
+      setReady(true);
+    };
+    vid.addEventListener('loadeddata', () => { if (vid.readyState >= 2) markReady(); });
+    vid.addEventListener('canplay', markReady);
+    vid.addEventListener('canplaythrough', markReady);
+    vid.addEventListener('playing', markReady);
+    vid.addEventListener('seeked', () => { if (everReady) setReady(true); updateClockNow(); });
+    vid.addEventListener('waiting', () => { if (!everReady) setReady(false); });
+    vid.addEventListener('play', updateClockNow);
+    vid.addEventListener('pause', updateClockNow);
+
+    // ---- a clip that will not load must never strand the participant ----
+    // Two ways in: the browser fires 'error' on a corrupt or missing file, or
+    // the element has been handed a source and then gone completely silent
+    // for a long stretch. Either way, report which clip it was and move on by
+    // itself - see autoSkipBrokenClip(). Guarded so it can only fire once per
+    // clip, and only while we are still ON this clip (a render swaps in a new
+    // <video>, and the old element's late timer must not skip the clip that
+    // replaced it).
+    let failed = false;
+    const failThisClip = () => {
+      if (failed) return;
+      if (document.getElementById('vid') !== vid) return;   // already moved on
+      failed = true;
+      const overlay = document.getElementById('vidLoading');
+      if (overlay) {
+        overlay.style.display = '';
+        overlay.innerHTML = `${esc((v0 && v0.title) || 'This clip')} could not be played - skipping to the next one…`;
+      }
+      // A brief beat so the message is seen, then advance.
+      setTimeout(() => { if (document.getElementById('vid') === vid) autoSkipBrokenClip(v0); }, 1400);
+    };
+    vid.addEventListener('error', failThisClip);
+    // Stall watchdog. It only runs its clock once the <video> actually has a
+    // src: while the full-clip preload below is still downloading (always the
+    // case for clip 1, which nothing prefetched), a slow connection is just
+    // slow - the download itself fails fast with an 'error' if the file is
+    // really missing. Once a src is set, any sign of life (progress,
+    // metadata) resets the clock; only a long total silence counts as broken.
+    const STALL_MS = 20000;
+    let lastLife = Date.now();
+    const alive = () => { lastLife = Date.now(); };
+    ['loadstart', 'progress', 'loadedmetadata', 'loadeddata'].forEach(ev => vid.addEventListener(ev, alive));
+    const watchdog = setInterval(() => {
+      if (everReady || failed || document.getElementById('vid') !== vid) { clearInterval(watchdog); return; }
+      if (vid.readyState >= 1 || !vid.getAttribute('src')) { alive(); return; }
+      if (Date.now() - lastLife > STALL_MS) { clearInterval(watchdog); failThisClip(); }
+    }, 1000);
+    // Safety net: never leave the overlay stuck if the browser is stingy with
+    // 'canplaythrough' - once metadata is in, unlock after a short grace period.
+    setTimeout(() => { if (!everReady && !failed && vid.readyState >= 1) markReady(); }, 4000);
+    if (vid.readyState >= 2) markReady();
+
+    // Keep the overlay glued to the picture as the layout changes. A
+    // ResizeObserver catches rail reflow and phone rotation, which a window
+    // resize listener alone would miss.
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(() => fitWatermark());
+      ro.observe(vid);
+    }
+    window.addEventListener('resize', fitWatermark);
+
+    // ---- full-clip preload ----
+    // viewPlayer() leaves src OUT of the tag entirely when this clip hasn't
+    // been fully downloaded yet (see clipBlobCache there). Fill it in once
+    // the download resolves - or, on any failure, fall back to the clip's
+    // ordinary direct Storage URL, so a broken or slow preload never leaves
+    // playback stuck. The clipKey() check guards against a stale resolution
+    // landing after the participant has already moved to a different clip
+    // (Skip clip included) - nothing here blocks or waits on that.
+    if (v0 && !vid.hasAttribute('src')) {
+      const key = clipKey(v0);
+      const textEl = document.getElementById('vidLoadingText');
+      ensureClipReady(v0, pct => { if (textEl) textEl.textContent = `Loading clip… ${pct}%`; })
+        .then(url => {
+          if (clipKey(currentClip()) !== key) return;   // moved on already
+          const nowVid = document.getElementById('vid');
+          if (!nowVid) return;
+          const nowText = document.getElementById('vidLoadingText');
+          if (nowText) nowText.textContent = 'Buffering clip…';
+          nowVid.src = url || v0.url;   // the cached blob, or a plain streamed fallback
+          nowVid.load();
+        });
+    }
+    prefetchAhead();
+
+    vid.load();
+
+    // Fallback frame-rate detection from rendered frames - ONLY for clips with
+    // no stamp.json (frameCount is our deterministic source when present).
+    // This must never touch a stamped clip's fps: onMeta() has already computed
+    // it exactly from frame_count/duration, and a stamped clip's frame numbers
+    // are load-bearing for CRT math. Passive playback timing is noisy (display
+    // refresh, dropped frames) and previously raced onMeta, silently
+    // overwriting the correct fps the moment the student pressed Play -
+    // which made every frame-step jump the wrong amount of real time.
+    if (v0 && !v0.frameCount) {
+      detectFps(vid, fps => {
+        if (fps && isFinite(fps) && fps > 1 && !v0.frameCount) {
+          v0.fps = fps;
+          v0.fpsMeasured = true;
+          updateClockNow();   // refresh the "frame N · X fps" readout
+        }
+      });
+    }
+  }
+
+  /* Measures frame rate from the interval between real rendered frames while
+     the clip is PLAYING (seeks are ignored), then snaps to the nearest standard
+     rate. This corrects the frame number + the fps stored with each mark; it
+     does NOT change the reported time, which is already exact real seconds. */
+  function detectFps(vid, onFps) {
+    if (!vid || !('requestVideoFrameCallback' in HTMLVideoElement.prototype)) return;
+    const intervals = [];
+    let last = null, frames = 0, finished = false;
+    const finish = () => {
+      if (finished) return; finished = true;
+      if (intervals.length < 4) return;
+      intervals.sort((a, b) => a - b);
+      const med = intervals[Math.floor(intervals.length / 2)];
+      if (!(med > 0)) return;
+      let fps = 1 / med;
+      // Snap to the NEAREST standard rate (not the first within range), so a
+      // true 30 fps clip reports 30 rather than the adjacent 29.97.
+      const common = [23.976, 24, 25, 29.97, 30, 48, 50, 59.94, 60, 120];
+      let best = null, bestDiff = 0.5;
+      for (const c of common) {
+        const d = Math.abs(c - fps);
+        if (d < bestDiff) { best = c; bestDiff = d; }
+      }
+      onFps(best != null ? best : Math.round(fps * 1000) / 1000);
+    };
+    const onFrame = (now, meta) => {
+      if (last != null && !vid.paused) {
+        const dt = meta.mediaTime - last;
+        if (dt > 0.0002 && dt < 0.2) intervals.push(dt);   // ignore pause/seek jumps
+      }
+      last = meta.mediaTime;
+      if (intervals.length >= 15) return finish();
+      if (++frames < 150) vid.requestVideoFrameCallback(onFrame); else finish();
+    };
+    vid.requestVideoFrameCallback(onFrame);
+  }
+
+  /* Play/pause + precise frame stepping (pauses, then moves ±1 frame). */
+  function togglePlay() {
+    const { vid } = playerCtx();
+    if (!vid) return;
+    if (vid.paused) vid.play().catch(() => {}); else vid.pause();
+    updateClockNow();
+  }
+  // Jump n seconds, clamped to the clip. The arrow/J/L keys and the jump
+  // actions have always called this; it was simply never written.
+  function seekBy(seconds) {
+    const { vid } = playerCtx();
+    if (!vid || !isFinite(vid.duration)) return;
+    vid.pause();
+    vid.currentTime = Math.min(Math.max(0, vid.currentTime + seconds), vid.duration);
+    updateClockNow();
+  }
+  function stepFrames(n) {
+    const { vid, fps } = playerCtx();
+    if (!vid) return;
+    vid.pause();
+    const frame = frameOf(vid.currentTime, fps);          // floor-based: steps both ways
+    const lastFrame = isFinite(vid.duration) ? Math.max(0, Math.ceil(vid.duration * fps) - 1) : Infinity;
+    const target = Math.min(Math.max(0, frame + n), lastFrame);
+    // Aim at the frame's midpoint so we land inside it, never on its boundary.
+    vid.currentTime = (target + 0.5) / fps;
+    updateClockNow();
+  }
+
+  /* Keyboard (player only): Space=play/pause, ←/→ or , . =frame step
+     (Shift = 10 frames), ↑/↓ or J/L = 1 s, M=mark, R=restart. */
+  function onPlayerKey(e) {
+    if (state.view !== 'player') return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    const step = e.shiftKey ? 10 : 1;
+    switch (e.code) {
+      case 'Space': case 'KeyK': e.preventDefault(); togglePlay(); break;
+      case 'ArrowLeft': case 'Comma': e.preventDefault(); stepFrames(-step); break;
+      case 'ArrowRight': case 'Period': e.preventDefault(); stepFrames(step); break;
+      case 'ArrowDown': case 'KeyJ': e.preventDefault(); seekBy(-1); break;
+      case 'ArrowUp': case 'KeyL': e.preventDefault(); seekBy(1); break;
+      case 'KeyM': e.preventDefault(); window.__act('mark'); break;
+      case 'KeyN': e.preventDefault(); window.__act('submit'); break;
+      case 'KeyR': e.preventDefault(); window.__act('restart'); break;
+      default: return;
+    }
+  }
+  document.addEventListener('keydown', onPlayerKey, true);
+
+  /* Keyboard (onboarding only): →/N = next, ←/P = back, Esc = skip. */
+  function onOnboardKey(e) {
+    if (state.view !== 'onboarding') return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    const cards = state.obPhase !== 'video';
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      window.__act(cards ? 'cardnext' : 'onboardnext');
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      window.__act(cards ? 'cardback' : 'onboardback');
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      window.__act('onboardskip');
+    }
+  }
+  document.addEventListener('keydown', onOnboardKey, true);
+
+  /* Keyboard: Esc closes the drawer, then (from the About page) goes back. */
+  function onAboutKey(e) {
+    if (e.key !== 'Escape') return;
+    if (state.drawerOpen) { e.preventDefault(); return window.__act('drawerclose'); }
+    if (state.view === 'about') { e.preventDefault(); return window.__act('aboutback'); }
+  }
+  document.addEventListener('keydown', onAboutKey, true);
+
+  // Keeps the sign-in form's fields in state on every keystroke, WITHOUT a
+  // render() - a full re-render would rebuild the <input> and drop the
+  // cursor position while someone is still typing. State only needs to be
+  // caught up before the next moment something ELSE causes a re-render (a
+  // validation error, the returning-participant confirm landing).
+  window.__formInput = function(field, value) {
+    state[field] = value;
+    // Re-check the remembered-login match on every keystroke - targeted
+    // update only (same cursor-preserving reason as above), never render().
+    if (field === 'formName') renderRememberedConfirm();
+  };
+
+  /* Shared by the Start button and the "Continue" button on the returning-
+     participant confirm, so the two paths can never drift apart. */
+  async function doLogin(name, status, age) {
+    if (!name || !status) { state.err = 'Name and status are required.'; return render(); }
+    state.user = { name, status, age };
+    saveLastLogin(state.user);
+    state.returning = null;
+    // A fresh order each sign-in, so two participants never march through
+    // the clips in step. The queue itself is assembled below.
+    state.orderSeed = newOrderSeed();
+    state.queueReady = false;
+    // Walk through the explainer while the queue is being put together;
+    // otherwise hold on a brief "preparing" card.
+    if (hasOnboarded(name)) { state.view = 'loading'; }
+    else { state.view = 'onboarding'; state.obPhase = 'cards'; state.cardPage = 0; state.onboardPage = 0; state.obAtStop = false; state.obBroken = false; state.obImmersiveTried = false; }
+    render();
+    await prepareQueue();
+    // Don't yank someone out of the walkthrough just because the queue landed.
+    if (state.view === 'loading') state.view = nextView();
+    return render();
+  }
+
+  /* ---------- actions ---------- */
+  window.__act = async function(act, id) {
+    state.msg = ''; state.err = '';
+
+    if (act === 'theme') return toggleTheme();
+    /* ---------- drawer + About page ---------- */
+    if (act === 'drawer')      { state.drawerOpen = !state.drawerOpen; return renderDrawer(); }
+    if (act === 'drawerclose') { state.drawerOpen = false; return renderDrawer(); }
+    if (act === 'drawerhome')  {
+      state.drawerOpen = false;
+      if (state.view === 'about') return window.__act('aboutback');
+      return renderDrawer();
+    }
+    if (act === 'about' || act === 'aboutfeedback') {
+      state.drawerOpen = false;
+      if (state.view !== 'about') {
+        // Remember where they were so Back returns them to the same place,
+        // mid-run included.
+        state.aboutReturn = state.view;
+        state.view = 'about';
+      }
+      render();
+      if (act === 'aboutfeedback') {
+        document.getElementById('feedback')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0 });
+      }
+      return;
+    }
+    if (act === 'aboutback') {
+      state.drawerOpen = false;
+      state.view = state.aboutReturn || (state.user ? nextView() : 'login');
+      state.aboutReturn = null;
+      return render();
+    }
+
+    /* ---------- feedback ---------- */
+    if (act === 'fbagain') {
+      state.fbSent = false; state.fbErr = ''; state.fbText = ''; state.fbEmail = '';
+      return render();
+    }
+    if (act === 'fbsend') {
+      if (state.fbSending) return;
+      const msg = (state.fbText || '').trim();
+      const replyTo = (state.fbEmail || '').trim();
+      if (!msg) { state.fbErr = 'Please write your feedback first.'; return render(); }
+      state.fbSending = true; state.fbErr = ''; render();
+      try {
+        await sendFeedback(msg, replyTo);
+        state.fbSent = true;
+        state.fbGaveEmail = !!replyTo;
+        state.fbText = ''; state.fbEmail = '';
+      } catch (e) {
+        state.fbErr = 'That didn’t go through.';
+      }
+      state.fbSending = false;
+      return render();
+    }
+
+    if (act === 'login') {
+      return doLogin(state.formName.trim(), state.formStatus, state.formAge);
+    }
+
+    /* ---------- returning-participant lookup ----------
+       Fires on the name field losing focus. Degrades to a total no-op
+       (no confirm, no error) if the RPC isn't installed yet or the
+       request fails - see lookupReturning(). Never auto-submits.
+
+       Blur is not only caused by tabbing away - clicking the Start button
+       ALSO blurs the name field, as the first half of that same click. If
+       this handler called render() synchronously here (before the network
+       request), it would rebuild the whole login view - Start button
+       included - in the middle of that click, and the browser drops a
+       click whose mousedown and mouseup/click land on two different DOM
+       nodes. So nothing touches the DOM until the lookup has actually
+       resolved; by then any click that caused this blur has already been
+       fully dispatched and handled. */
+    if (act === 'namecheck') {
+      const typed = state.formName.trim();
+      if (!typed) { state.returning = null; return; }
+      // Already resolved for this exact text (e.g. blurring twice without
+      // retyping) - nothing new to look up or show.
+      if (state.returning && state.returning.forName === typed) return;
+      const found = await lookupReturning(typed);
+      // Stale by the time it resolved - the text changed again, or the
+      // participant already moved past the login screen entirely.
+      if (state.formName.trim() !== typed || state.view !== 'login') return;
+      state.returning = found ? { forName: typed, exists: true, ...found } : null;
+      return render();
+    }
+    if (act === 'namecontinue') {
+      const r = state.returning;
+      if (!r || !r.exists) return;
+      state.formName = r.canonicalName;
+      state.formStatus = r.role;
+      state.formAge = r.ageGroup;
+      state.returning = null;
+      // The confirm's Continue doubles as Start - the participant already
+      // said "yes, that's me", so there's nothing left to fill in.
+      return doLogin(r.canonicalName, r.role, r.ageGroup);
+    }
+    if (act === 'namedifferent') {
+      const r = state.returning;
+      if (!r) return;
+      // A distinct stored name, so this person's marks are never merged with
+      // - or blocked by - the other participant who already used this name.
+      state.formName = `${r.forName} (${r.nextSuffix})`;
+      state.returning = null;
+      return render();
+    }
+    /* ---------- remembered-login inline confirm ----------
+       Device-local, no network round trip - this is just "sign in again
+       with exactly what was used last time", so it goes straight through
+       doLogin() the same way the returning-participant Continue button does. */
+    if (act === 'lastlogincontinue') {
+      const last = loadLastLogin();
+      if (!last) return;
+      return doLogin(last.name, last.status, last.age);
+    }
+    if (act === 'lastlogindifferent') {
+      // Targeted update only - the name field is very possibly still
+      // focused (this button sits right under it), so a full render() here
+      // would rebuild the input and drop the cursor mid-type.
+      state.rememberedDismissed = true;
+      renderRememberedConfirm();
+      return;
+    }
+    /* "How it works" - replays the first-run walkthrough (with its playable
+       demo) on demand from inside the player, then returns to the same clip. */
+    if (act === 'howto') {
+      // "How it works" replays only the recorded demo - the three intro
+      // cards are a first-run-only welcome, not part of the replay.
+      state.onboardReplay = true;
+      state.obPhase = 'video';
+      state.cardPage = 0;
+      state.onboardPage = 0;
+      state.obAtStop = false;
+      state.obBroken = false;
+      state.obImmersiveTried = false;
+      state.view = 'onboarding';
+      return render();
+    }
+    // ---- phase 1: the three cards ----
+    if (act === 'cardnext') {
+      if (state.cardPage < ONBOARD_PAGES.length - 1) { state.cardPage += 1; return render(); }
+      // Last card → hand over to the video, which auto-plays.
+      state.obPhase = 'video';
+      state.onboardPage = 0;
+      state.obAtStop = false;
+      state.obImmersiveTried = false;   // re-armed so fullscreen rides THIS tap
+      return render();
+    }
+    if (act === 'cardback') { state.cardPage = Math.max(0, (state.cardPage || 0) - 1); return render(); }
+    if (act === 'cardgoto') { state.cardPage = Math.max(0, Math.min(ONBOARD_PAGES.length - 1, Number(id) || 0)); return render(); }
+    // ---- phase 2: the demo video ---- (must NOT render() - that rebuilds
+    // the <video> and throws away its position).
+    if (act === 'onboardnext') return obNext();
+    if (act === 'onboardback') return obBack();
+    if (act === 'onboardgoto') return obPlaySegment(Number(id) || 0);
+    if (act === 'onboardskip' || act === 'onboardfinish') { return finishOnboarding(); }
+    if (act === 'logout') {
+      state.user = null; state.view = 'login'; state.marked = null;
+      state.queue = []; state.qIndex = 0; state.queueReady = false;
+      state.formName = ''; state.formStatus = ''; state.formAge = ''; state.returning = null;
+      state.rememberedDismissed = false;
+      stopClock();
+      try { localStorage.removeItem(SESSION_KEY); } catch {}
+      return render();
+    }
+    if (act === 'pause')   { stopClock(); state.view = 'paused'; return render(); }
+    if (act === 'retrylibrary') {
+      state.view = 'loading'; state.libraryError = ''; state.queueReady = false;
+      render();
+      discovery = discoverAll();
+      await prepareQueue();
+      state.view = nextView();
+      return render();
+    }
+    if (act === 'resume')  { state.view = nextView(); return render(); }
+    if (act === 'nextset') { state.view = nextView(); return render(); }
+    if (act === 'restart') {
+      const vid = document.getElementById('vid');
+      if (vid) { vid.currentTime = 0; vid.play().catch(() => {}); }
+      return;
+    }
+
+    // Move to the next clip WITHOUT recording anything - the escape hatch for a
+    // clip that won't play, so a participant is never stuck on a dead video.
+    if (act === 'skip') { return advanceQueue(); }
+
+    // One click, no typing: tells the research team which clip failed.
+    // Marked "reported" immediately (before the network call resolves) so a
+    // slow connection can't invite a double-click into two reports.
+    if (act === 'flagclip') {
+      const v = currentClip();
+      if (!v) return;
+      const key = clipKey(v);
+      if (state.flaggedClips.has(key)) return;
+      state.flaggedClips.add(key);
+      saveFlaggedClips();
+      renderFlagPanel();               // NOT render() - must not rebuild <video>
+      try { await reportBrokenClip(v); } catch { /* best-effort; the click still registered locally */ }
+      return;
+    }
+
+    // Transport controls mutate the <video> in place - never re-render here,
+    // or the element is rebuilt and playback position is lost.
+    if (act === 'playpause') { togglePlay();   return; }
+    if (act === 'stepback')  { stepFrames(-1); return; }
+    if (act === 'stepfwd')   { stepFrames(1);  return; }
+    if (act === 'jumpback')  { seekBy(-1);     return; }
+    if (act === 'jumpfwd')   { seekBy(1);      return; }
+    if (act === 'speed') {   // slow-mo doesn't change the marked time, only how it plays
+      state.speed = Number(id) || 1;
+      const { vid } = playerCtx();
+      if (vid) vid.playbackRate = state.speed;
+      document.querySelectorAll('.speed-btn').forEach(b =>
+        b.classList.toggle('active', b.textContent === (state.speed === 1 ? '1×' : state.speed + '×')));
+      return;   // no render - must not rebuild the <video>
+    }
+
+    // Marking must NOT call render() - that would rebuild <video> and re-buffer.
+    if (act === 'mark') {
+      const vidEl = document.getElementById('vid');
+      if (!vidEl || vidEl.currentTime <= 0) { state.err = 'Play the clip first, then mark.'; return renderMarkPanel(); }
+      vidEl.pause();
+      const v = currentVideo();
+      if (v && v.stampFrame != null && v.fps && frameInFile(v, vidEl.currentTime) < v.stampFrame) {
+        state.err = `That's before the release (frame ${v.stampFrame}). Step forward past the release, then mark the colour return.`;
+        return renderMarkPanel();
+      }
+      state.marked = vidEl.currentTime;
+      updateClockNow();
+      return renderMarkPanel();
+    }
+    if (act === 'remark') { state.marked = null; return renderMarkPanel(); }
+
+    if (act === 'submit') {
+      if (state.saving) return;
+      const v = currentClip();
+      if (!v) return render();
+      const fps = Number(v.fps) || 30;
+      const goNext = advanceQueue;   // shared with the "Skip clip" button
+
+      // No mark → treat the green button as a plain "skip to next clip".
+      if (state.marked == null) return goNext();
+
+      const crt = crtAt(v, state.marked);
+      const rawTime = Number(state.marked.toFixed(3));           // file position (s) of the mark
+      const markedFrame = frameInFile(v, state.marked);           // recording frame at the mark
+      const payload = {
+        name: state.user.name,
+        status: state.user.status,
+        age: state.user.age,
+        collection: v.collectionName || '',
+        videoIndex: v.videoNumber ?? (state.qIndex + 1),
+        videoTitle: v.title,
+        videoId: v.videoId || null,   // FK into the Supabase `videos` table
+        // timeSeconds is the study value: real CRT since release when stamped,
+        // otherwise the raw mark time.
+        timeSeconds: crt != null ? Number(Math.max(0, crt).toFixed(3)) : rawTime,
+        crtSeconds: crt != null ? Number(Math.max(0, crt).toFixed(3)) : '',
+        rawTimeSeconds: rawTime,
+        stampTimeSeconds: v.releaseFileTime != null ? Number(v.releaseFileTime.toFixed(3)) : '',
+        fps: v.realFps != null ? Number(v.realFps.toFixed(3)) : fps,   // capture fps (drives CRT)
+        frameIndex: markedFrame,
+        stampFrame: v.stampFrame != null ? v.stampFrame : '',
+        submittedAt: new Date().toISOString()
+      };
+      // 1) Store LOCALLY first - this can never fail, so the mark is safe even
+      //    if the Excel helper (or, later, the network) is down.
+      const rec = { ...payload, synced: false };
+      annotations.push(rec);
+      saveAnnotations();
+      // 2) Try to push to the backend in the background; a failure just leaves
+      //    the record queued (the header shows "N unsaved" to retry later).
+      state.saving = true; renderMarkPanel();
+      try {
+        await saveToExcel(payload);
+        rec.synced = true;
+        saveAnnotations();
+      } catch (e) { /* stays queued; flushQueue() retries */ }
+      state.saving = false;
+      return goNext();   // always advance - the annotation is already stored
+    }
+
+    if (act === 'retrysync') { await flushQueue(); return render(); }
+  };
+
+  /* Push any annotations that never reached the backend. Stops on the first
+     failure (backend still down) and leaves the rest queued. */
+  async function flushQueue() {
+    const pending = annotations.filter(a => a.synced === false);
+    for (const a of pending) {
+      try { await saveToExcel(a); a.synced = true; }
+      catch { break; }
+    }
+    saveAnnotations();
+  }
+
+  // No system-theme listener: the study pins dark by default and only the
+  // explicit toggle changes it, so the OS setting must not override the view.
+
+  // Auto-hide the sticky header on scroll-down (reclaims space, esp. on phones);
+  // it slides back in the moment you scroll up.
+  (() => {
+    const hdr = document.querySelector('.hdr');
+    if (!hdr) return;
+    let lastY = 0, ticking = false;
+    const apply = () => {
+      const y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+      if (y > lastY + 5 && y > 70) hdr.classList.add('hdr-hidden');      // scrolling down
+      else if (y < lastY - 5 || y <= 4) hdr.classList.remove('hdr-hidden'); // scrolling up / at top
+      lastY = y; ticking = false;
+    };
+    window.addEventListener('scroll', () => {
+      if (!ticking) { requestAnimationFrame(apply); ticking = true; }
+    }, { passive: true });
+  })();
+
+  /* ---------- load videos + collections from Supabase ---------- */
+  /* The `videos` table already holds every stamp field that used to live in a
+     per-clip .stamp.json, so there's no folder to scrape and no JSON to fetch.
+     Each .mp4 is served from the public Storage bucket by its storage_path. */
+  async function discoverAll() {
+    let cols = [], vids = [];
+    state.libraryError = '';
+    try {
+      const [colRes, vidRes] = await Promise.all([
+        fetch(`${REST_URL}/collections?select=*&order=sort_order`, { headers: SUPA_HEADERS, cache: 'no-store' }),
+        fetch(`${REST_URL}/videos?select=*&order=collection_id,video_number`, { headers: SUPA_HEADERS, cache: 'no-store' })
+      ]);
+      if (colRes.ok) cols = await colRes.json();
+      if (vidRes.ok) {
+        vids = await vidRes.json();
+        // Clips taken down in Studio (see supabase_retire_clips.sql) drop out
+        // here, in JS, rather than as an active=is.true filter on the query
+        // above. That is deliberate: on a project where that migration has not
+        // been run the column does not exist, and asking PostgREST for it
+        // would 400 EVERY clip request - the whole library would go dark. An
+        // absent column simply reads as undefined, i.e. "not retired".
+        vids = vids.filter(v => v && v.active !== false);
+      }
+      // A refused read is the usual cause of an empty library (a tightened RLS
+      // policy, a rotated key). Say so - silently showing no clips reads to a
+      // participant as "the videos aren't loading", with nothing to act on.
+      else state.libraryError = `The clip list could not be read (error ${vidRes.status}).`;
+    } catch {
+      state.libraryError = 'Could not reach the clip library. Check your connection.';
+    }
+
+    // Clips whose collection row is missing (or unreadable) would otherwise be
+    // dropped without trace, emptying the library while both requests "worked".
+    if (vids.length && !cols.length) {
+      cols = [{ id: '__all', name: 'CRT clips', icon: '📁', sort_order: 0 }];
+      vids = vids.map(v => ({ ...v, collection_id: '__all' }));
+    }
+
+    const built = [];
+    for (const c of cols) {
+      const clips = vids
+        .filter(v => v.collection_id === c.id)
+        // A row with no file behind it cannot be played, and letting one
+        // through used to throw here - which killed discovery outright and
+        // left the whole app stuck with an empty library.
+        .filter(v => v && typeof v.storage_path === 'string' && v.storage_path)
+        .sort((a, b) => a.video_number - b.video_number)
+        .map(v => {
+          const realFps = (v.frame_count && v.recording_duration_s)
+            ? v.frame_count / v.recording_duration_s
+            : (Number(v.capture_fps) || null);
+          return {
+            id: c.id + '-' + v.video_number,
+            videoId: v.id,                 // UUID FK for annotations
+            videoNumber: v.video_number,   // stable position IN THE COLLECTION
+            // Falls back to the same scheme studio.py's site_name() uses. Clip
+            // numbers restart at 1 in every collection, so the collection has
+            // to be part of the name - otherwise "CRT 07" names one clip per
+            // collection and a participant reporting it is ambiguous.
+            title: v.title || ('CRT ' + (String(c.id || '').replace(/\D/g, '') || c.id)
+                             + '-' + String(v.video_number).padStart(2, '0')),
+            file: v.storage_path,
+            url: BUCKET_PUBLIC_URL + v.storage_path.split('/').map(encodeURIComponent).join('/'),
+            // fileFps: encoded rate of the .mp4 (used for frame stepping and for
+            // turning video-time into a frame number). Refined once metadata loads.
+            fps: Number(FPS_OVERRIDES[v.storage_path]) || Number(v.encoded_fps) || DEFAULT_FPS,
+            // realFps: true CAPTURE rate; CRT is bridged by frame number:
+            //   real CRT = (markedFrame − stampFrame) / realFps.
+            realFps: realFps,
+            stampFrame: v.stamped_frame != null ? v.stamped_frame : null,
+            stamped: !!v.stamped,
+            frameCount: v.frame_count != null ? v.frame_count : null,
+            recDuration: v.recording_duration_s != null ? v.recording_duration_s : null,
+            stampTimeS: v.stamp_time_s != null ? v.stamp_time_s : null,
+            // Which collection it came from - recorded with the mark, but never
+            // shown as a choice: participants just receive the next clip.
+            collectionName: c.name,
+            // Marks already collected for this clip; drives the running order.
+            // Absent until supabase_balancing.sql has been run, which reads as 0.
+            timesAnnotated: Number(v.times_annotated) || 0,
+            // Position in the hand-picked first set every participant gets
+            // (null = an ordinary, balanced clip). See supabase_core_clips.sql.
+            coreOrder: Number.isFinite(Number(v.core_order)) && v.core_order != null
+              ? Number(v.core_order) : null
+          };
+        });
+      if (clips.length) built.push({ id: c.id, name: c.name, icon: c.icon || '📁', videos: clips });
+    }
+
+    if (built.length) {
+      COLLECTIONS = built;
+      POOL = built.flatMap(c => c.videos);
+      state.libraryError = '';
+    } else if (!POOL.length) {
+      COLLECTIONS = MANUAL_COLLECTIONS.map(c => ({ ...c }));
+      POOL = COLLECTIONS.flatMap(c => c.videos || []);
+      if (!POOL.length && !state.libraryError) {
+        state.libraryError = 'The clip library came back empty - no videos are published yet.';
+      }
+    }
+    render();
+  }
+
   render();
+  discovery = discoverAll();
+  // A restored session (page refresh) lands straight back in the player, so its
+  // queue has to be rebuilt before anything can be shown. Crucially it must
+  // also leave the "Preparing your clips…" screen once that's done - the same
+  // hand-off the login path makes. Without it a refresh mid-study hangs on the
+  // loading card until you log out and back in. `catch(()=>{})` guarantees the
+  // hand-off runs even if the rebuild fails (it lands on the error screen then,
+  // never stuck loading). The onboarding check keeps a first-timer's
+  // walkthrough from being skipped: only a still-loading view is advanced.
+  if (state.user) {
+    prepareQueue().catch(() => {}).then(() => {
+      if (state.view === 'loading') state.view = nextView();
+      render();
+    });
+  }
+  flushQueue().then(() => render());   // retry any marks left unsaved from a previous session
 })();
 </script>
 </body>
